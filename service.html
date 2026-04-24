@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>预约服务 - 上门服务</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --primary: #6C63FF; --primary-dark: #5A52D5; --success: #10B981; --danger: #EF4444; --warn: #F59E0B; --bg: #F0F2F5; --text: #1E293B; --text-light: #64748B; --white: #fff; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 16px; --transition: 0.25s; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100%; padding-bottom: 90px; }
+    /* 顶部 */
+    .header { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; padding: 16px 16px 50px; position: relative; }
+    .header-back { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+    .header-title { text-align: center; font-size: 17px; font-weight: 700; }
+    /* 通用卡片 */
+    .card { background: var(--white); border-radius: var(--radius); padding: 16px; margin: 16px; box-shadow: var(--shadow); }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .card-title i { color: var(--primary); }
+    /* 选项按钮 */
+    .option-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option-btn { padding: 8px 14px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #F8FAFC; font-size: 13px; color: var(--text); cursor: pointer; transition: var(--transition); user-select: none; }
+    .option-btn.active { border-color: var(--primary); background: #EEF2FF; color: var(--primary); font-weight: 600; }
+    .option-btn[data-selected] { border-color: var(--primary); background: #EEF2FF; color: var(--primary); font-weight: 600; }
+    /* 输入框 */
+    input[type="text"], input[type="date"], input[type="time"], textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #E2E8F0; border-radius: 12px; font-size: 14px; font-family: inherit; color: var(--text); background: #FAFAFA; outline: none; transition: var(--transition); }
+    input:focus, textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(108,99,255,0.1); }
+    textarea { resize: none; }
+    /* 步进器 */
+    .stepper { display: inline-flex; align-items: center; gap: 0; border: 1.5px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
+    .stepper-btn { width: 36px; height: 36px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; font-weight: 700; color: var(--text); transition: 0.2s; user-select: none; }
+    .stepper-btn:hover { background: var(--primary); color: #fff; }
+    .stepper-val { width: 40px; text-align: center; font-size: 15px; font-weight: 700; }
+    /* 服务信息展示 */
+    .service-banner { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; margin: 16px; border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 14px; }
+    .service-banner-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .service-banner-title { font-size: 18px; font-weight: 700; }
+    .service-banner-desc { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    /* 表单行 */
+    .form-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #F1F5F9; }
+    .form-row:last-child { border-bottom: none; }
+    .form-row-label { font-size: 14px; color: var(--text-light); }
+    .form-row-content { display: flex; align-items: center; gap: 8px; }
+    /* 价格提示 */
+    .price-tip { text-align: center; font-size: 12px; color: var(--text-light); margin-top: 8px; }
+    /* 已选地址 */
+    .addr-card { background: #FAFAFA; border-radius: 12px; padding: 14px; cursor: pointer; border: 1.5px solid transparent; transition: 0.2s; }
+    .addr-card.active { border-color: var(--primary); background: #EEF2FF; }
+    .addr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .addr-label { background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+    .addr-contact { font-size: 14px; font-weight: 600; }
+    .addr-phone { font-size: 13px; color: var(--text-light); }
+    .addr-detail { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+    /* 提交栏 */
+    .submit-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 -2px 12px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; z-index: 100; }
+    .submit-price { font-size: 22px; font-weight: 800; color: var(--danger); }
+    .submit-price small { font-size: 13px; font-weight: 400; }
+    .submit-btn { flex: 1; padding: 14px; background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 4px 16px rgba(108,99,255,0.4); transition: 0.2s; }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.5); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .submit-btn .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Toast */
+    .ui-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #1E1E2E; color: #fff; padding: 12px 20px; border-radius: 50px; font-size: 13.5px; font-weight: 500; z-index: 99999; opacity: 0; pointer-events: none; transition: all 0.3s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .ui-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .ui-toast i { font-size: 16px; }
+    .toast-success i { color: #34D399; }
+    .toast-error i { color: #F87171; }
+    .toast-warn i { color: #FBBF24; }
+    /* 服务类型选择 */
+    .type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .type-card { background: #FAFAFA; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; cursor: pointer; transition: 0.2s; }
+    .type-card.active { border-color: var(--primary); background: #EEF2FF; }
+    .type-card-name { font-size: 14px; font-weight: 600; }
+    .type-card-price { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 4px; }
+    /* 选择器遮罩 */
+    .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 8888; display: none; }
+    .picker-overlay.show { display: block; }
+    .picker-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-radius: 20px 20px 0 0; max-height: 70vh; overflow-y: auto; z-index: 8889; padding: 16px; display: none; }
+    .picker-overlay.show .picker-sheet { display: block; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .picker-title { font-size: 16px; font-weight: 700; }
+    .picker-close { color: var(--text-light); cursor: pointer; font-size: 20px; }
+    .picker-item { padding: 12px 0; border-bottom: 1px solid #F1F5F9; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .picker-item:last-child { border-bottom: none; }
+    .picker-item.selected { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- Toast -->
+  <div class="ui-toast" id="uiToast"><i class="fa-solid fa-info-circle"></i><span id="uiToastMsg"></span></div>
+
+  <!-- 顶部 -->
+  <div class="header">
+    <div class="header-back" onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></div>
+    <div class="header-title">预约服务</div>
+  </div>
+
+  <!-- 服务 Banner -->
+  <div class="service-banner" id="serviceBanner">
+    <div class="service-banner-icon" id="bannerIcon"></div>
+    <div>
+      <div class="service-banner-title" id="bannerTitle">—</div>
+      <div class="service-banner-desc" id="bannerDesc">—</div>
+    </div>
+  </div>
+
+  <!-- 服务类型 -->
+  <div class="card" id="typeCard">
+    <div class="card-title"><i class="fa-solid fa-list"></i>选择服务类型</div>
+    <div class="type-grid" id="typeGrid"></div>
+  </div>
+
+  <!-- 附加选项（动态显示） -->
+  <div id="extraForms"></div>
+
+  <!-- 服务时间 -->
+  <div class="card">
+    <div class="card-title"><i class="fa-regular fa-clock"></i>预约时间</div>
+    <div style="display:flex;gap:10px">
+      <input type="date" id="serviceDate" style="flex:1" />
+      <input type="time" id="serviceTime" style="flex:1" value="10:00" />
+    </div>
+  </div>
+
+  <!-- 服务地址 -->
+  <div class="card">
+    <div class="card-title"><i class="fa-solid fa-location-dot"></i>服务地址</div>
+    <div class="addr-card" id="addrCard" onclick="openAddrPicker()">
+      <div class="addr-top">
+        <span class="addr-label" id="addrLabel">加载中</span>
+        <i class="fa-solid fa-chevron-right" style="color:var(--text-light);font-size:12px"></i>
+      </div>
+      <div class="addr-contact" id="addrContact">—</div>
+      <div class="addr-detail" id="addrDetail">点击选择服务地址</div>
+    </div>
+    <div style="margin-top:10px"><button style="width:100%;padding:10px;border:1.5px dashed #CBD5E1;border-radius:10px;background:none;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onclick="window.location.href='address.html?return_to=service.html'"><i class="fa-solid fa-plus"></i> 管理地址</button></div>
+  </div>
+
+  <!-- 备注 -->
+  <div class="card">
+    <div class="card-title"><i class="fa-regular fa-note-sticky"></i>备注（选填）</div>
+    <textarea id="remark" rows="2" placeholder="如有特殊需求请在此备注…" style="width:100%;padding:12px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:14px;font-family:inherit;resize:none;outline:none"></textarea>
+  </div>
+
+  <div style="height:90px"></div>
+
+  <!-- 底部提交栏 -->
+  <div class="submit-bar">
+    <div>
+      <div class="submit-price"><small>合计 </small><span id="totalPrice">¥98</span></div>
+      <div class="price-tip" id="priceTip">基础价 ¥98 起</div>
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="doSubmit()">立即预约</button>
+  </div>
+
+  <!-- 地址选择器 -->
+  <div class="picker-overlay" id="addrPicker">
+    <div class="picker-sheet">
+      <div class="picker-header">
+        <div class="picker-title">选择地址</div>
+        <div class="picker-close" onclick="closeAddrPicker()"><i class="fa-solid fa-xmark"></i></div>
+      </div>
+      <div id="addrList"></div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script>
+    // ── 初始化 ─────────────────────────────────────────────
+    const currentUser = JSON.parse(localStorage.getItem('shangmen_user') || 'null');
+    if (!currentUser) { window.location.href = 'login.html'; }
+
+    const params = new URLSearchParams(location.search);
+    let currentService = params.get('service') || 'cooking';
+
+    // ── Toast ──────────────────────────────────────────────
+    function UIToast(msg, type = 'info') {
+      const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+      const toast = document.getElementById('uiToast');
+      toast.className = 'ui-toast show toast-' + type;
+      toast.querySelector('i').className = 'fa-solid ' + (icons[type] || icons.info);
+      document.getElementById('uiToastMsg').textContent = msg;
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ── 服务配置 ───────────────────────────────────────────
+    const CONFIG = {
+      cooking: {
+        title: '上门做饭', desc: '专业私厨到家，现做现吃', icon: 'fa-fire-burner', color: '#FF7043',
+        bannerClass: 'banner-cooking', basePrice: 98, priceTips: '基础价 ¥98 起，人数越多越划算',
+        types: [
+          { val: '家常菜', price: 98 }, { val: '川湘菜', price: 118 },
+          { val: '粤菜', price: 128 }, { val: '火锅/烧烤', price: 158 },
+          { val: '私房菜', price: 198 }, { val: '西餐', price: 188 },
+        ],
+        extra: `
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-utensils"></i>用餐信息</div>
+            <div style="margin-bottom:12px">
+              <div class="form-row-label" style="margin-bottom:8px">用餐人数</div>
+              <div class="stepper">
+                <div class="stepper-btn" onclick="stepChange('cook-persons',-1)">−</div>
+                <div class="stepper-val" id="cook-persons">2</div>
+                <div class="stepper-btn" onclick="stepChange('cook-persons',1)">+</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div class="form-row-label" style="margin-bottom:8px">菜系</div>
+              <div class="option-group" id="cook-cuisine">
+                ${['家常菜','川湘菜','粤菜','火锅/烧烤','私房菜','西餐'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="form-row-label" style="margin-bottom:8px">附加服务（可多选）</div>
+              <div class="option-group" id="cook-extra">
+                ${['餐后清洁','食材代购','餐具消毒'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}
+              </div>
+            </div>
+          </div>`
+      },
+      pet: {
+        title: '上门喂宠', desc: '专业宠物师上门照料，安全放心', icon: 'fa-paw', color: '#26A69A',
+        bannerClass: 'banner-pet', basePrice: 39, priceTips: '基础价 ¥39 起/次',
+        types: [
+          { val: '喂食+换水', price: 39 }, { val: '遛狗服务', price: 59 },
+          { val: '全托管(4小时)', price: 99 }, { val: '加一次服务', price: 30 },
+        ],
+        extra: `
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-dog"></i>宠物信息</div>
+            <div style="margin-bottom:12px">
+              <div class="form-row-label" style="margin-bottom:8px">宠物类型</div>
+              <div class="option-group" id="pet-type">
+                ${['猫','狗','兔子','仓鼠','鸟类','其他'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div class="form-row-label" style="margin-bottom:8px">宠物数量</div>
+              <div class="stepper">
+                <div class="stepper-btn" onclick="stepChange('pet-count',-1)">−</div>
+                <div class="stepper-val" id="pet-count">1</div>
+                <div class="stepper-btn" onclick="stepChange('pet-count',1)">+</div>
+              </div>
+            </div>
+            <div>
+              <div class="form-row-label" style="margin-bottom:8px">附加服务（可多选）</div>
+              <div class="option-group" id="pet-extra">
+                ${['拍照反馈','清理粪便','玩具互动'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}
+              </div>
+            </div>
+          </div>`
+      },
+      plant: {
+        title: '上门浇花', desc: '专业园艺师照料，绿植焕发生机', icon: 'fa-seedling', color: '#43A047',
+        bannerClass: 'banner-plant', basePrice: 49, priceTips: '基础价 ¥49 起，按数量计费',
+        types: [{ val: '浇水', price: 49 }, { val: '施肥养护', price: 69 }, { val: '修剪造型', price: 89 }, { val: '全套餐', price: 128 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-seedling"></i>植物信息</div>
+          <div style="margin-bottom:12px"><div class="form-row-label" style="margin-bottom:8px">植物数量</div><div class="stepper"><div class="stepper-btn" onclick="stepChange('plant-count',-1)">−</div><div class="stepper-val" id="plant-count">1</div><div class="stepper-btn" onclick="stepChange('plant-count',1)">+</div></div></div>
+          <div><div class="form-row-label" style="margin-bottom:8px">花盆尺寸</div><div class="option-group">${['小型(<20cm)','中型(20-40cm)','大型(>40cm)'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+        </div>`
+      },
+      laundry: {
+        title: '上门洗衣', desc: '专业干洗到家，省心省力', icon: 'fa-jug-detergent', color: '#9C27B0',
+        bannerClass: 'banner-laundry', basePrice: 49, priceTips: '按衣物重量计费',
+        types: [{ val: '5kg以下', price: 49 }, { val: '5-10kg', price: 79 }, { val: '10kg以上', price: 119 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-shirt"></i>衣物信息</div>
+          <div><div class="form-row-label" style="margin-bottom:8px">洗涤方式</div><div class="option-group">${['普通水洗','干洗','熨烫服务'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+        </div>`
+      },
+      cleaning: {
+        title: '上门保洁', desc: '深度清洁，让家焕然一新', icon: 'fa-broom', color: '#00ACC1',
+        bannerClass: 'banner-cleaning', basePrice: 98, priceTips: '日常保洁 ¥98 起',
+        types: [{ val: '日常保洁', price: 98 }, { val: '深度清洁', price: 168 }, { val: '开荒保洁', price: 198 }, { val: '玻璃清洁', price: 88 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-home"></i>保洁信息</div>
+          <div style="margin-bottom:12px"><div class="form-row-label" style="margin-bottom:8px">房间数量</div><div class="stepper"><div class="stepper-btn" onclick="stepChange('cleaning-rooms',-1)">−</div><div class="stepper-val" id="cleaning-rooms">1</div><div class="stepper-btn" onclick="stepChange('cleaning-rooms',1)">+</div></div></div>
+          <div><div class="form-row-label" style="margin-bottom:8px">房屋面积</div><div class="option-group">${['50㎡以下','50-100㎡','100㎡以上'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+        </div>`
+      },
+      massage: {
+        title: '上门按摩', desc: '专业技师到家，舒缓身心疲劳', icon: 'fa-spa', color: '#E91E63',
+        bannerClass: 'banner-massage', basePrice: 128, priceTips: '60分钟 ¥128 起',
+        types: [{ val: '60分钟', price: 128 }, { val: '90分钟', price: 188 }, { val: '120分钟', price: 238 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-spa"></i>按摩信息</div>
+          <div style="margin-bottom:12px"><div class="form-row-label" style="margin-bottom:8px">按摩类型</div><div class="option-group">${['全身推拿','肩颈按摩','足部按摩','中式理疗'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+          <div><div class="form-row-label" style="margin-bottom:8px">技师性别</div><div class="option-group">${['不限','男技师','女技师'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+        </div>`
+      },
+      hairstyle: {
+        title: '上门美发', desc: '专业造型师到家，打造时尚造型', icon: 'fa-scissors', color: '#FF8F00',
+        bannerClass: 'banner-hairstyle', basePrice: 38, priceTips: '纯剪 ¥38 起',
+        types: [{ val: '纯剪发', price: 38 }, { val: '洗剪吹', price: 58 }, { val: '烫发', price: 198 }, { val: '染发', price: 168 }, { val: '烫染组合', price: 328 }, { val: '护理', price: 88 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i>发型信息</div>
+          <div><div class="form-row-label" style="margin-bottom:8px">发长</div><div class="option-group">${['短发','中发','长发'].map(v=>`<div class="option-btn" data-val="${v}">${v}</div>`).join('')}</div></div>
+        </div>`
+      },
+      repair: {
+        title: '上门维修', desc: '专业师傅上门，快速解决家居问题', icon: 'fa-screwdriver-wrench', color: '#795548',
+        bannerClass: 'banner-repair', basePrice: 68, priceTips: '上门费 ¥68 起',
+        types: [{ val: '水管维修', price: 68 }, { val: '电路维修', price: 88 }, { val: '灯具安装', price: 58 }, { val: '门锁维修', price: 68 }, { val: '家具组装', price: 98 }, { val: '其他', price: 68 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i>问题描述</div><textarea rows="3" placeholder="请描述具体故障情况…" style="width:100%;padding:12px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:14px;font-family:inherit;resize:none;outline:none" id="repair-desc"></textarea></div>`
+      },
+      medical: {
+        title: '上门陪诊', desc: '专业陪诊师全程陪同，省心就医', icon: 'fa-truck-medical', color: '#D32F2F',
+        bannerClass: 'banner-medical', basePrice: 128, priceTips: '半天 ¥128 起',
+        types: [{ val: '半天(4小时)', price: 128 }, { val: '全天(8小时)', price: 238 }],
+        extra: `<div class="card"><div class="card-title"><i class="fa-solid fa-hospital"></i>就医信息</div>
+          <div style="margin-bottom:12px"><input type="text" id="hospital-name" placeholder="医院名称" /></div>
+          <div><input type="text" id="hospital-dept" placeholder="科室（如内科）" /></div>
+        </div>`
+      },
+    };
+
+    // ── 渲染服务配置 ───────────────────────────────────────
+    function renderService() {
+      const cfg = CONFIG[currentService] || CONFIG.cooking;
+      document.getElementById('bannerIcon').innerHTML = `<i class="fa-solid ${cfg.icon}" style="font-size:24px;color:#fff"></i>`;
+      document.getElementById('bannerTitle').textContent = cfg.title;
+      document.getElementById('bannerDesc').textContent = cfg.desc;
+      document.getElementById('bannerIcon').parentElement.style.background = `linear-gradient(135deg, ${cfg.color}, ${cfg.color}cc)`;
+      document.getElementById('priceTip').textContent = cfg.priceTips;
+
+      const typeGrid = document.getElementById('typeGrid');
+      typeGrid.innerHTML = cfg.types.map((t, i) => `
+        <div class="type-card ${i === 0 ? 'active' : ''}" data-val="${t.val}" data-price="${t.price}" onclick="selectType(this)">
+          <div class="type-card-name">${t.val}</div>
+          <div class="type-card-price">¥${t.price}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('extraForms').innerHTML = cfg.extra;
+
+      // 绑定选项点击
+      document.querySelectorAll('.option-group').forEach(group => {
+        group.querySelectorAll('.option-btn').forEach(btn => {
+          if (group.id && group.id.includes('extra')) {
+            // 多选
+            btn.addEventListener('click', () => btn.classList.toggle('active'));
+          } else {
+            // 单选
+            btn.addEventListener('click', () => {
+              group.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              calcPrice();
+            });
+          }
+        });
+      });
+
+      // 默认选中第一个
+      if (cfg.types.length > 0) {
+        selectedType = { val: cfg.types[0].val, price: cfg.types[0].price };
+        updatePriceDisplay();
+      }
+
+      // 设置日期
+      const today = new Date();
+      const dateInput = document.getElementById('serviceDate');
+      dateInput.value = today.toISOString().split('T')[0];
+      dateInput.min = today.toISOString().split('T')[0];
+    }
+
+    let selectedType = null;
+    let selectedAddr = null;
+
+    function selectType(el) {
+      document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selectedType = { val: el.dataset.val, price: parseInt(el.dataset.price) };
+      updatePriceDisplay();
+    }
+
+    function updatePriceDisplay() {
+      if (!selectedType) return;
+      document.getElementById('totalPrice').textContent = '¥' + selectedType.price;
+    }
+
+    function calcPrice() {
+      if (!selectedType) return;
+      const cfg = CONFIG[currentService];
+      let extra = 0;
+      // 人数加价
+      const persons = parseInt(document.getElementById('cook-persons')?.textContent || 0);
+      if (persons > 2) extra += (persons - 2) * 15;
+      // 房间加价
+      const rooms = parseInt(document.getElementById('cleaning-rooms')?.textContent || 0);
+      if (rooms > 1) extra += (rooms - 1) * 30;
+      const total = selectedType.price + extra;
+      document.getElementById('totalPrice').textContent = '¥' + total;
+      selectedType.price = total;
+    }
+
+    // ── 步进器 ─────────────────────────────────────────────
+    const STEPPER_CFG = { 'cook-persons': [1, 10], 'pet-count': [1, 10], 'plant-count': [1, 20], 'cleaning-rooms': [1, 8] };
+    function stepChange(id, delta) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const [min, max] = STEPPER_CFG[id] || [1, 99];
+      let val = parseInt(el.textContent) + delta;
+      val = Math.max(min, Math.min(max, val));
+      el.textContent = val;
+      calcPrice();
+    }
+
+    // ── 地址 ──────────────────────────────────────────────
+    function loadAddresses() {
+      const addrs = Store_getAddresses(currentUser.id);
+      if (addrs.length === 0) {
+        document.getElementById('addrLabel').textContent = '无地址';
+        document.getElementById('addrContact').textContent = '请先添加地址';
+        document.getElementById('addrDetail').textContent = '点击前往添加';
+        return;
+      }
+      const def = addrs.find(a => a.is_default === '1') || addrs[0];
+      selectAddr(def);
+    }
+
+    function selectAddr(addr) {
+      selectedAddr = addr;
+      document.getElementById('addrLabel').textContent = addr.label;
+      document.getElementById('addrContact').textContent = addr.contact + '  ' + addr.phone;
+      document.getElementById('addrDetail').textContent = addr.city + addr.district + addr.detail;
+      document.getElementById('addrCard').classList.add('active');
+      closeAddrPicker();
+    }
+
+    function openAddrPicker() {
+      const addrs = Store_getAddresses(currentUser.id);
+      const list = document.getElementById('addrList');
+      if (addrs.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-light)"><i class="fa-solid fa-location-dot" style="font-size:32px;display:block;margin-bottom:8px"></i>暂无地址<br><br><button onclick="window.location.href=\'address.html?return_to=service.html\'" style="padding:10px 20px;background:var(--primary);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:14px">去添加</button></div>';
+      } else {
+        list.innerHTML = addrs.map(a => `
+          <div class="picker-item ${selectedAddr && selectedAddr.id === a.id ? 'selected' : ''}" onclick="selectAddr(Store_findOne('addresses',{id:'${a.id}'}))">
+            <div>
+              <div><strong>${a.label}</strong> ${a.contact} ${a.phone}</div>
+              <div style="font-size:12px;color:var(--text-light);margin-top:2px">${a.city}${a.district}${a.detail}</div>
+            </div>
+            ${a.is_default === '1' ? '<span style="background:var(--primary);color:#fff;font-size:11px;padding:2px 8px;border-radius:6px">默认</span>' : ''}
+          </div>
+        `).join('');
+      }
+      document.getElementById('addrPicker').classList.add('show');
+    }
+    function closeAddrPicker() { document.getElementById('addrPicker').classList.remove('show'); }
+    document.getElementById('addrPicker').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeAddrPicker(); });
+
+    // ── 提交 ──────────────────────────────────────────────
+    function collectExtra() {
+      const extra = { type: selectedType?.val || '' };
+      // 收集表单中的额外数据
+      document.querySelectorAll('#extraForms input, #extraForms textarea').forEach(el => {
+        if (el.id && el.value.trim()) extra[el.id] = el.value.trim();
+      });
+      // 收集选中的选项
+      document.querySelectorAll('#extraForms .option-btn.active').forEach(btn => {
+        const val = btn.dataset.val;
+        if (!extra.services) extra.services = [];
+        extra.services.push(val);
+      });
+      const persons = document.getElementById('cook-persons');
+      if (persons) extra.persons = parseInt(persons.textContent);
+      const rooms = document.getElementById('cleaning-rooms');
+      if (rooms) extra.rooms = parseInt(rooms.textContent);
+      return extra;
+    }
+
+    function doSubmit() {
+      const date = document.getElementById('serviceDate').value;
+      const time = document.getElementById('serviceTime').value;
+      if (!date || !time) { UIToast('请选择服务时间', 'warn'); return; }
+      if (!selectedAddr) { UIToast('请选择服务地址', 'warn'); openAddrPicker(); return; }
+
+      const cfg = CONFIG[currentService];
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>提交中…';
+
+      setTimeout(() => {
+        const serviceTime = date + ' ' + time;
+        const serviceAddr = selectedAddr.city + selectedAddr.district + selectedAddr.detail;
+        const extra = collectExtra();
+        const result = Store_addOrder({
+          user_id: currentUser.id,
+          service_type: currentService,
+          service_name: cfg.title,
+          service_time: serviceTime,
+          address: serviceAddr,
+          amount: String(selectedType?.price || cfg.basePrice),
+          remark: document.getElementById('remark').value.trim(),
+          extra: extra
+        });
+
+        btn.disabled = false;
+        btn.innerHTML = '立即预约';
+
+        if (result.success) {
+          UIToast('预约成功！订单号：' + result.order_id, 'success');
+          setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+        } else {
+          UIToast(result.message || '提交失败', 'error');
+        }
+      }, 800);
+    }
+
+    // ── 启动 ──────────────────────────────────────────────
+    renderService();
+    loadAddresses();
+  </script>
+</body>
+</html>
