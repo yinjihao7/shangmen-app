@@ -1,244 +1,812 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的地址 - 上门服务</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>地址管理</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    :root { --primary: #6C63FF; --danger: #EF4444; --bg: #F0F2F5; --text: #1E293B; --text-light: #64748B; --white: #fff; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 16px; }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { height: 100%; }
-    body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100%; padding-bottom: 80px; }
-    .header { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; padding: 16px 16px 50px; position: relative; }
-    .header-back { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .header-title { text-align: center; font-size: 17px; font-weight: 700; }
-    /* 地址列表 */
-    .content { padding: 16px; }
-    .addr-card { background: var(--white); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); position: relative; }
-    .addr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .addr-label { background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
-    .addr-default { background: #F1F5F9; color: var(--text-light); font-size: 11px; padding: 2px 8px; border-radius: 6px; }
-    .addr-contact { font-size: 15px; font-weight: 700; }
-    .addr-phone { font-size: 13px; color: var(--text-light); margin-top: 2px; }
-    .addr-detail { font-size: 13px; color: var(--text-light); margin-top: 4px; line-height: 1.5; }
-    .addr-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F1F5F9; }
-    .addr-btn { flex: 1; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 4px; }
-    .addr-btn-edit { background: #EEF2FF; color: var(--primary); }
-    .addr-btn-del { background: #FEF2F2; color: var(--danger); }
-    .addr-btn-set { background: #F0FDF4; color: #16A34A; }
-    .empty { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
-    .empty i { font-size: 48px; color: #CBD5E1; display: block; margin-bottom: 12px; }
-    /* 添加按钮 */
-    .add-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; border: none; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 4px 16px rgba(108,99,255,0.35); display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .add-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.5); }
-    /* 弹窗表单 */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: flex-end; }
+    :root {
+      --primary: #6C63FF;
+      --primary-light: #8B85FF;
+      --bg: #F4F6FA;
+      --card-bg: #FFFFFF;
+      --text: #1A1A2E;
+      --text-light: #8892A4;
+      --border: #EBEEF5;
+      --danger: #FF4D4F;
+      --success: #52C41A;
+      --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    /* ---- Header ---- */
+    .page-header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--card-bg);
+      padding: 16px 20px 14px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .page-header .back-btn {
+      width: 36px; height: 36px;
+      background: var(--bg);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-size: 16px;
+      cursor: pointer; border: none;
+      transition: background .2s;
+    }
+    .page-header .back-btn:active { background: #E8E8F0; }
+    .page-header h1 { font-size: 17px; font-weight: 600; color: var(--text); flex: 1; }
+    .add-btn-header {
+      width: 36px; height: 36px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+      cursor: pointer; border: none;
+      transition: background .2s;
+    }
+    .add-btn-header:active { background: var(--primary-light); }
+
+    /* ---- Content ---- */
+    .content { padding: 16px 16px 100px; }
+
+    /* ---- Empty ---- */
+    .empty-state {
+      text-align: center; padding: 80px 0;
+      color: var(--text-light);
+    }
+    .empty-state i { font-size: 56px; opacity: .3; display: block; margin-bottom: 16px; }
+    .empty-state p { font-size: 15px; }
+    .empty-add-btn {
+      display: inline-block; margin-top: 24px;
+      background: var(--primary);
+      color: #fff; font-size: 15px;
+      padding: 12px 32px; border-radius: 24px;
+      cursor: pointer; border: none;
+    }
+
+    /* ---- Address Card ---- */
+    .addr-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.06);
+      position: relative;
+      transition: box-shadow .2s;
+    }
+    .addr-card:active { box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+
+    .addr-card-top {
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .addr-label-icon {
+      width: 34px; height: 34px; flex-shrink: 0;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .addr-info { flex: 1; min-width: 0; }
+    .addr-contact-line {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+    }
+    .addr-contact { font-size: 16px; font-weight: 600; color: var(--text); }
+    .addr-phone { font-size: 14px; color: var(--text-light); }
+    .addr-tag {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 10px; font-size: 11px; font-weight: 500;
+      margin-right: 6px;
+    }
+    .addr-default-badge {
+      background: #EEF0FF; color: var(--primary);
+    }
+    .addr-label-tag {
+      background: var(--bg); color: var(--text-light);
+    }
+    .addr-text {
+      font-size: 13px; color: var(--text-light);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .addr-card-actions {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 16px; margin-top: 12px;
+      border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .addr-action-btn {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 13px; color: var(--text-light);
+      cursor: pointer; border: none; background: none;
+      padding: 4px 8px; border-radius: 6px;
+      transition: background .2s, color .2s;
+    }
+    .addr-action-btn:active { background: var(--bg); }
+    .addr-action-btn.edit-btn:hover { color: var(--primary); }
+    .addr-action-btn.del-btn:hover { color: var(--danger); }
+
+    /* ---- Bottom Fixed Add Button ---- */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card-bg);
+      padding: 12px 16px calc(env(safe-area-inset-bottom, 0) + 12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(0,0,0,.06);
+    }
+    .btn-primary {
+      width: 100%; height: 48px;
+      background: var(--primary);
+      color: #fff; font-size: 16px; font-weight: 600;
+      border: none; border-radius: 24px; cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary:active { background: var(--primary-light); }
+    .btn-primary:disabled { background: #C4C4D4; cursor: not-allowed; }
+
+    /* ---- Modal ---- */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,.45);
+      justify-content: flex-end; align-items: flex-end;
+    }
     .modal-overlay.show { display: flex; }
-    .modal-sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .modal-title { font-size: 17px; font-weight: 700; }
-    .modal-close { cursor: pointer; font-size: 20px; color: var(--text-light); }
-    .form-group { margin-bottom: 16px; }
-    .form-label { font-size: 13px; font-weight: 600; color: var(--text-light); margin-bottom: 6px; display: block; }
-    .form-input { width: 100%; padding: 12px 14px; border: 1.5px solid #E2E8F0; border-radius: 12px; font-size: 14px; font-family: inherit; outline: none; background: #FAFAFA; transition: 0.2s; }
-    .form-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(108,99,255,0.1); }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tag-group { display: flex; gap: 8px; }
-    .tag-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid #E2E8F0; background: #F8FAFC; font-size: 13px; cursor: pointer; transition: 0.2s; }
-    .tag-btn.active { border-color: var(--primary); background: #EEF2FF; color: var(--primary); font-weight: 600; }
-    .modal-save { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; margin-top: 8px; }
-    /* Toast */
-    .ui-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #1E1E2E; color: #fff; padding: 12px 20px; border-radius: 50px; font-size: 13.5px; font-weight: 500; z-index: 99999; opacity: 0; pointer-events: none; transition: all 0.3s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .modal-sheet {
+      background: var(--card-bg);
+      width: 100%; max-height: 92vh;
+      border-radius: 20px 20px 0 0;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform .3s ease;
+    }
+    .modal-overlay.show .modal-sheet { transform: translateY(0); }
+
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: #D0D0E0; border-radius: 2px;
+      margin: 12px auto 4px;
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { font-size: 17px; font-weight: 600; color: var(--text); }
+    .modal-close {
+      width: 32px; height: 32px;
+      background: var(--bg); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-light); font-size: 14px; cursor: pointer; border: none;
+    }
+
+    .modal-body { padding: 20px; overflow-y: auto; max-height: calc(92vh - 120px); }
+
+    /* ---- Form ---- */
+    .form-row {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      font-size: 13px; color: var(--text-light); margin-bottom: 6px; display: block;
+    }
+    .form-input {
+      width: 100%; height: 46px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px;
+      font-size: 15px; color: var(--text);
+      background: var(--bg);
+      transition: border-color .2s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--primary); background: #fff; }
+    .form-textarea {
+      width: 100%; min-height: 80px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
+      font-size: 15px; color: var(--text);
+      background: var(--bg); resize: none;
+      transition: border-color .2s; outline: none;
+    }
+    .form-textarea:focus { border-color: var(--primary); background: #fff; }
+
+    /* Label chips */
+    .label-chips {
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .label-chip {
+      height: 34px; padding: 0 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 17px; font-size: 14px; color: var(--text);
+      cursor: pointer; background: var(--bg);
+      transition: all .2s; display: flex; align-items: center; gap: 5px;
+    }
+    .label-chip.selected {
+      border-color: var(--primary); background: #EEF0FF; color: var(--primary);
+    }
+    .label-chip input[type="radio"] { display: none; }
+
+    /* Default toggle */
+    .default-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0;
+    }
+    .default-row span { font-size: 15px; color: var(--text); }
+    .toggle-switch {
+      width: 44px; height: 26px; background: #D0D3DC; border-radius: 13px;
+      position: relative; cursor: pointer; transition: background .3s;
+    }
+    .toggle-switch.on { background: var(--primary); }
+    .toggle-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; background: #fff; border-radius: 50%;
+      transition: left .3s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .toggle-switch.on::after { left: 21px; }
+
+    /* Delete button in edit mode */
+    .btn-danger {
+      width: 100%; height: 46px;
+      border: 1.5px solid var(--danger);
+      color: var(--danger); font-size: 15px; font-weight: 500;
+      background: none; border-radius: 12px; cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-danger:active { background: #FFF1F0; }
+
+    /* ── Toast 弹窗 ── */
+    .ui-toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #1E1E2E;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
     .ui-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .ui-toast i { font-size: 16px; }
-    .toast-success i { color: #34D399; }
-    .toast-error i { color: #F87171; }
-    .toast-warn i { color: #FBBF24; }
+    .ui-toast.toast-success i { color: #34D399; }
+    .ui-toast.toast-error i { color: #F87171; }
+    .ui-toast.toast-warn i { color: #FBBF24; }
+    .ui-toast.toast-info i { color: #60A5FA; }
+
+    /* ── Confirm 确认弹窗 ── */
+    .ui-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.52);
+      z-index: 99990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .ui-overlay.show { opacity: 1; pointer-events: auto; }
+    .ui-dialog {
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px 24px 22px;
+      width: 300px;
+      text-align: center;
+      transform: scale(0.85);
+      transition: transform 0.25s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .ui-overlay.show .ui-dialog { transform: scale(1); }
+    .ui-dialog-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 24px;
+    }
+    .ui-dialog-icon.icon-warn { background: #FEF3C7; color: #F59E0B; }
+    .ui-dialog-icon.icon-danger { background: #FEE2E2; color: #EF4444; }
+    .ui-dialog-icon.icon-success { background: #D1FAE5; color: #10B981; }
+    .ui-dialog-title { font-size: 17px; font-weight: 700; color: #1A1A2E; margin-bottom: 8px; }
+    .ui-dialog-msg { font-size: 13.5px; color: #64748B; line-height: 1.5; margin-bottom: 22px; }
+    .ui-dialog-actions { display: flex; gap: 10px; }
+    .ui-btn {
+      flex: 1; height: 44px;
+      border-radius: 12px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all 0.2s;
+    }
+    .ui-btn-cancel { background: #F1F5F9; color: #64748B; }
+    .ui-btn-cancel:active { background: #E2E8F0; }
+    .ui-btn-confirm { background: var(--primary); color: #fff; }
+    .ui-btn-confirm:active { background: var(--primary-dark); }
+
+    /* Loading spinner */
+    .loading-row {
+      text-align: center; padding: 40px 0;
+      color: var(--text-light); font-size: 14px;
+    }
+    .loading-row i { display: block; font-size: 28px; margin-bottom: 10px; opacity: .4; }
   </style>
 </head>
 <body>
-  <div class="ui-toast" id="uiToast"><i class="fa-solid fa-info-circle"></i><span id="uiToastMsg"></span></div>
 
-  <div class="header">
-    <div class="header-back" onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></div>
-    <div class="header-title">我的地址</div>
+<!-- Header -->
+<div class="page-header">
+  <button class="back-btn" id="backBtn"><i class="fa-solid fa-chevron-left"></i></button>
+  <h1>我的地址</h1>
+  <button class="add-btn-header" id="addBtnHeader" title="新增地址"><i class="fa-solid fa-plus"></i></button>
+</div>
+
+<!-- Content -->
+<div class="content" id="content">
+  <div class="loading-row" id="loadingRow">
+    <i class="fa-solid fa-spinner fa-spin"></i>加载中…
   </div>
+</div>
 
-  <div class="content">
-    <div id="addrList"></div>
-    <button class="add-btn" onclick="openForm()"><i class="fa-solid fa-plus"></i>添加新地址</button>
-  </div>
+<!-- Bottom add button -->
+<div class="bottom-bar" id="bottomBar" style="display:none;">
+  <button class="btn-primary" id="addBtnBottom">新增地址</button>
+</div>
 
-  <!-- 表单弹窗 -->
-  <div class="modal-overlay" id="formModal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div class="modal-title" id="formTitle">添加地址</div>
-        <div class="modal-close" onclick="closeForm()"><i class="fa-solid fa-xmark"></i></div>
-      </div>
-      <div class="form-group">
-        <div class="form-label">地址标签</div>
-        <div class="tag-group" id="tagGroup">
-          <div class="tag-btn active" data-val="家">🏠 家</div>
-          <div class="tag-btn" data-val="公司">🏢 公司</div>
-          <div class="tag-btn" data-val="其他">📍 其他</div>
+<!-- Address Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="modalTitle">新增地址</h2>
+      <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="addrForm" novalidate>
+        <!-- Label -->
+        <div class="form-row">
+          <label class="form-label">地址标签</label>
+          <div class="label-chips" id="labelChips">
+            <label class="label-chip selected" data-val="家"><i class="fa-solid fa-home"></i>家<input type="radio" name="label" value="家" checked></label>
+            <label class="label-chip" data-val="公司"><i class="fa-solid fa-briefcase"></i>公司<input type="radio" name="label" value="公司"></label>
+            <label class="label-chip" data-val="学校"><i class="fa-solid fa-school"></i>学校<input type="radio" name="label" value="学校"></label>
+            <label class="label-chip" data-val="其他"><i class="fa-solid fa-location-dot"></i>其他<input type="radio" name="label" value="其他"></label>
+          </div>
         </div>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <div class="form-label">联系人</div>
-          <input type="text" class="form-input" id="fContact" placeholder="姓名" />
+
+        <!-- Contact & Phone -->
+        <div style="display:flex;gap:12px;">
+          <div class="form-row" style="flex:1;">
+            <label class="form-label">联系人 <span style="color:var(--danger);">*</span></label>
+            <input class="form-input" id="fContact" type="text" placeholder="请输入联系人姓名" maxlength="20">
+          </div>
+          <div class="form-row" style="flex:1.3;">
+            <label class="form-label">手机号 <span style="color:var(--danger);">*</span></label>
+            <input class="form-input" id="fPhone" type="tel" placeholder="请输入手机号" maxlength="11">
+          </div>
         </div>
-        <div class="form-group">
-          <div class="form-label">手机号</div>
-          <input type="text" class="form-input" id="fPhone" placeholder="手机号" maxlength="11" />
+
+        <!-- City -->
+        <div class="form-row">
+          <label class="form-label">城市 <span style="color:var(--danger);">*</span></label>
+          <input class="form-input" id="fCity" type="text" placeholder="如：深圳市" maxlength="20">
         </div>
-      </div>
-      <div class="form-group">
-        <div class="form-label">城市</div>
-        <input type="text" class="form-input" id="fCity" placeholder="如：深圳市" />
-      </div>
-      <div class="form-group">
-        <div class="form-label">详细地址</div>
-        <input type="text" class="form-input" id="fDetail" placeholder="区/街道/门牌号" />
-      </div>
-      <div class="form-group">
-        <div class="form-label">设为默认</div>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px">
-          <input type="checkbox" id="fDefault" style="width:18px;height:18px;accent-color:var(--primary)" />
-          <span>设为默认收货地址</span>
-        </label>
-      </div>
-      <button class="modal-save" id="saveBtn" onclick="saveAddr()">保存地址</button>
-      <div id="delBtnWrap" style="display:none;margin-top:10px">
-        <button onclick="deleteAddr()" style="width:100%;padding:14px;background:#FEF2F2;border:1.5px solid #FECACA;color:var(--danger);border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit">删除地址</button>
-      </div>
+
+        <!-- District -->
+        <div class="form-row">
+          <label class="form-label">区/街道</label>
+          <input class="form-input" id="fDistrict" type="text" placeholder="如：南山区" maxlength="30">
+        </div>
+
+        <!-- Detail -->
+        <div class="form-row">
+          <label class="form-label">详细地址 <span style="color:var(--danger);">*</span></label>
+          <textarea class="form-textarea" id="fDetail" placeholder="请输入楼栋、单元、门牌号等" maxlength="100"></textarea>
+        </div>
+
+        <!-- Default toggle -->
+        <div class="default-row">
+          <span>设为默认地址</span>
+          <div class="toggle-switch" id="defaultToggle"></div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary" id="submitBtn" style="margin-top:16px;">保存地址</button>
+
+        <!-- Delete (edit mode) -->
+        <button type="button" class="btn-danger" id="deleteBtn" style="display:none;">删除此地址</button>
+      </form>
     </div>
   </div>
+</div>
 
-  <script src="store.js"></script>
-  <script>
-    const currentUser = JSON.parse(localStorage.getItem('shangmen_user') || 'null');
-    if (!currentUser) { window.location.href = 'login.html'; }
+<!-- Toast -->
+<div class="ui-toast" id="uiToast"><i class="fa-solid fa-info-circle"></i><span id="uiToastMsg"></span></div>
 
-    let editId = null;
+<!-- Confirm -->
+<div class="ui-overlay" id="uiConfirmOverlay">
+  <div class="ui-dialog">
+    <div class="ui-dialog-icon icon-danger" id="confirmIcon"><i class="fa-solid fa-circle-xmark"></i></div>
+    <div class="ui-dialog-title" id="confirmTitle">确认删除</div>
+    <div class="ui-dialog-msg" id="confirmMsg">确定要删除该地址吗？</div>
+    <div class="ui-dialog-actions">
+      <button class="ui-btn ui-btn-cancel" id="confirmCancel">取消</button>
+      <button class="ui-btn ui-btn-confirm" id="confirmOk">删除</button>
+    </div>
+  </div>
+</div>
 
-    function UIToast(msg, type = 'info') {
-      const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' };
-      const t = document.getElementById('uiToast');
-      t.className = 'ui-toast show toast-' + type;
-      t.querySelector('i').className = 'fa-solid ' + (icons[type] || icons.info);
-      document.getElementById('uiToastMsg').textContent = msg;
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+<!-- API 基础地址配置（本地/云端切换） -->
+<script src="config.js"></script>
+<script>
+// ================================================================
+// 0. 统一弹窗组件
+// ================================================================
+function UIToast(msg, type = 'info') {
+  const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+  const toast = document.getElementById('uiToast');
+  const icon = toast.querySelector('i');
+  toast.className = 'ui-toast toast-' + type + ' show';
+  icon.className = 'fa-solid ' + (icons[type] || icons.info);
+  document.getElementById('uiToastMsg').textContent = msg;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function UIConfirm(title, msg, onOk, iconType = 'danger') {
+  const overlay = document.getElementById('uiConfirmOverlay');
+  const iconEl = document.getElementById('confirmIcon');
+  const icons = { warn: 'fa-circle-exclamation', danger: 'fa-circle-xmark', success: 'fa-circle-check' };
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  iconEl.className = 'ui-dialog-icon icon-' + iconType;
+  iconEl.querySelector('i').className = 'fa-solid ' + (icons[iconType] || icons.danger);
+  overlay.classList.add('show');
+  document.getElementById('confirmOk').onclick = function() {
+    overlay.classList.remove('show');
+    if (onOk) onOk();
+  };
+  document.getElementById('confirmCancel').onclick = function() {
+    overlay.classList.remove('show');
+  };
+}
+
+const API = window.API_BASE + '/api';
+let currentUser = null;
+let editAddrId = null;
+let isDefault = false;
+
+// ------------------------------------------------------------------
+// Init
+// ------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = JSON.parse(localStorage.getItem('shangmen_user') || 'null');
+  if (!currentUser) {
+    location.href = 'login.html';
+    return;
+  }
+  // 解析 return_to 参数（从 service.html 跳转过来时用）
+  const params = new URLSearchParams(location.search);
+  window._returnTo = params.get('return_to') || '';
+
+  loadAddresses();
+  bindEvents();
+});
+
+// ------------------------------------------------------------------
+// Load & Render
+// ------------------------------------------------------------------
+async function loadAddresses() {
+  const content = document.getElementById('content');
+  const loadingRow = document.getElementById('loadingRow');
+  const bottomBar = document.getElementById('bottomBar');
+
+  try {
+    const resp = await fetch(`${API}/address?user_id=${encodeURIComponent(currentUser.id || currentUser.username)}`);
+    const data = await resp.json();
+    const addrs = data.addresses || [];
+
+    loadingRow.style.display = 'none';
+
+    if (addrs.length === 0) {
+      content.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <p>还没有添加地址</p>
+          <button class="empty-add-btn" onclick="openAdd()">添加我的第一个地址</button>
+        </div>`;
+      bottomBar.style.display = 'none';
+      return;
     }
 
-    function render() {
-      const addrs = Store_getAddresses(currentUser.id);
-      const list = document.getElementById('addrList');
-      if (!addrs.length) {
-        list.innerHTML = '<div class="empty"><i class="fa-solid fa-location-dot"></i>暂无地址<br>点击下方按钮添加</div>';
-        return;
-      }
-      list.innerHTML = addrs.map(a => `
-        <div class="addr-card">
-          <div class="addr-top">
-            <div style="display:flex;gap:6px">
-              <span class="addr-label">${a.label}</span>
-              ${a.is_default === '1' ? '<span class="addr-default">默认</span>' : ''}
-            </div>
-          </div>
-          <div class="addr-contact">${a.contact}</div>
-          <div class="addr-phone">${a.phone}</div>
-          <div class="addr-detail">${a.city} ${a.district || ''} ${a.detail}</div>
-          <div class="addr-actions">
-            <button class="addr-btn addr-btn-set" onclick="setDefault('${a.id}')"><i class="fa-solid fa-star"></i>设为默认</button>
-            <button class="addr-btn addr-btn-edit" onclick="openForm('${a.id}')"><i class="fa-solid fa-pen"></i>编辑</button>
-            <button class="addr-btn addr-btn-del" onclick="delAddr('${a.id}')"><i class="fa-solid fa-trash"></i>删除</button>
-          </div>
+    bottomBar.style.display = 'block';
+    content.innerHTML = addrs.map(a => renderCard(a)).join('');
+  } catch {
+    loadingRow.style.display = 'none';
+    content.innerHTML = `<div class="empty-state"><p>加载失败，请检查网络</p></div>`;
+  }
+}
+
+function renderCard(addr) {
+  const labelIconColors = {
+    '家':   { bg: '#FFF3E0', color: '#FF9800' },
+    '公司': { bg: '#E3F2FD', color: '#2196F3' },
+    '学校': { bg: '#E8F5E9', color: '#4CAF50' },
+    '其他': { bg: '#F3E5F5', color: '#9C27B0' },
+  };
+  const ic = labelIconColors[addr.label] || { bg: '#F4F6FA', color: '#6C63FF' };
+  const labelIconMap = { '家':'fa-home','公司':'fa-briefcase','学校':'fa-school','其他':'fa-location-dot' };
+  const iconClass = labelIconMap[addr.label] || 'fa-location-dot';
+  const isDef = addr.is_default === '1';
+
+  return `
+  <div class="addr-card" data-id="${addr.id}">
+    <div class="addr-card-top">
+      <div class="addr-label-icon" style="background:${ic.bg};color:${ic.color}">
+        <i class="fa-solid ${iconClass}"></i>
+      </div>
+      <div class="addr-info">
+        <div class="addr-contact-line">
+          <span class="addr-contact">${esc(addr.contact)}</span>
+          <span class="addr-phone">${esc(addr.phone)}</span>
+          ${isDef ? '<span class="addr-tag addr-default-badge">默认</span>' : ''}
+          <span class="addr-tag addr-label-tag">${esc(addr.label)}</span>
         </div>
-      `).join('');
-    }
+        <div class="addr-text">${esc(addr.city)}${addr.district ? esc(addr.district) : ''} ${esc(addr.detail)}</div>
+      </div>
+    </div>
+    <div class="addr-card-actions">
+      <button class="addr-action-btn edit-btn" onclick="openEdit('${addr.id}')">
+        <i class="fa-regular fa-pen-to-square"></i> 编辑
+      </button>
+      <button class="addr-action-btn del-btn" onclick="doDelete('${addr.id}')">
+        <i class="fa-regular fa-trash-can"></i> 删除
+      </button>
+    </div>
+  </div>`;
+}
 
-    function openForm(id) {
-      editId = id;
-      document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('.tag-btn').classList.add('active');
-      document.getElementById('fContact').value = '';
-      document.getElementById('fPhone').value = '';
-      document.getElementById('fCity').value = '';
-      document.getElementById('fDetail').value = '';
-      document.getElementById('fDefault').checked = false;
-      document.getElementById('delBtnWrap').style.display = 'none';
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
-      if (id) {
-        const a = Store_findOne('addresses', { id });
-        if (a) {
-          document.getElementById('formTitle').textContent = '编辑地址';
-          document.querySelectorAll('.tag-btn').forEach(b => b.classList.toggle('active', b.dataset.val === a.label));
-          document.getElementById('fContact').value = a.contact;
-          document.getElementById('fPhone').value = a.phone;
-          document.getElementById('fCity').value = a.city;
-          document.getElementById('fDetail').value = a.detail;
-          document.getElementById('fDefault').checked = a.is_default === '1';
-          document.getElementById('delBtnWrap').style.display = 'block';
-        }
-      } else {
-        document.getElementById('formTitle').textContent = '添加地址';
-      }
-      document.getElementById('formModal').classList.add('show');
-    }
+// ------------------------------------------------------------------
+// Modal open / close
+// ------------------------------------------------------------------
+function openAdd() {
+  editAddrId = null;
+  document.getElementById('modalTitle').textContent = '新增地址';
+  document.getElementById('submitBtn').textContent = '保存地址';
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('addrForm').reset();
 
-    function closeForm() { document.getElementById('formModal').classList.remove('show'); editId = null; }
+  // Reset label chips
+  document.querySelectorAll('.label-chip').forEach((c,i) => {
+    c.classList.toggle('selected', i === 0);
+    c.querySelector('input').checked = i === 0;
+  });
+  document.getElementById('defaultToggle').classList.remove('on');
+  isDefault = false;
 
-    // 标签切换
-    document.getElementById('tagGroup').addEventListener('click', e => {
-      const btn = e.target.closest('.tag-btn');
-      if (!btn) return;
-      document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  openModal();
+}
+
+async function openEdit(addrId) {
+  editAddrId = addrId;
+  document.getElementById('modalTitle').textContent = '编辑地址';
+  document.getElementById('submitBtn').textContent = '保存修改';
+  document.getElementById('deleteBtn').style.display = 'block';
+
+  // 填充数据
+  try {
+    const uid = currentUser.id || currentUser.username;
+    const resp = await fetch(`${API}/address?user_id=${encodeURIComponent(uid)}`);
+    const data = await resp.json();
+    const addr = (data.addresses || []).find(a => a.id === addrId);
+    if (!addr) { UIToast('地址不存在', 'error'); return; }
+
+    document.getElementById('fContact').value = addr.contact || '';
+    document.getElementById('fPhone').value = addr.phone || '';
+    document.getElementById('fCity').value = addr.city || '';
+    document.getElementById('fDistrict').value = addr.district || '';
+    document.getElementById('fDetail').value = addr.detail || '';
+
+    // Label chip
+    document.querySelectorAll('.label-chip').forEach(c => {
+      const sel = c.dataset.val === addr.label;
+      c.classList.toggle('selected', sel);
+      c.querySelector('input').checked = sel;
     });
 
-    function saveAddr() {
-      const label = document.querySelector('.tag-btn.active').dataset.val;
-      const contact = document.getElementById('fContact').value.trim();
-      const phone = document.getElementById('fPhone').value.trim();
-      const city = document.getElementById('fCity').value.trim();
-      const detail = document.getElementById('fDetail').value.trim();
-      const is_default = document.getElementById('fDefault').checked ? '1' : '0';
+    // Default toggle
+    isDefault = addr.is_default === '1';
+    document.getElementById('defaultToggle').classList.toggle('on', isDefault);
 
-      if (!contact) { UIToast('请输入联系人', 'warn'); return; }
-      if (!phone || !/^1\d{10}$/.test(phone)) { UIToast('请输入正确的手机号', 'warn'); return; }
-      if (!city) { UIToast('请输入城市', 'warn'); return; }
-      if (!detail) { UIToast('请输入详细地址', 'warn'); return; }
+    openModal();
+  } catch {
+    UIToast('加载失败', 'error');
+  }
+}
 
-      const data = { user_id: currentUser.id, label, contact, phone, city, detail, district: '', is_default };
-      let result;
-      if (editId) {
-        result = Store_updateAddress(editId, currentUser.id, data);
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// ------------------------------------------------------------------
+// Form submit
+// ------------------------------------------------------------------
+document.getElementById('addrForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const contact = document.getElementById('fContact').value.trim();
+  const phone   = document.getElementById('fPhone').value.trim();
+  const city    = document.getElementById('fCity').value.trim();
+  const detail  = document.getElementById('fDetail').value.trim();
+  const district = document.getElementById('fDistrict').value.trim();
+
+  if (!contact) { UIToast('请输入联系人', 'warn'); return; }
+  if (!phone || !/^1[3-9]\d{9}$/.test(phone)) { UIToast('请输入正确的手机号', 'warn'); return; }
+  if (!city)    { UIToast('请输入城市', 'warn'); return; }
+  if (!detail) { UIToast('请输入详细地址', 'warn'); return; }
+
+  const selectedLabel = document.querySelector('.label-chip input:checked');
+  const label = selectedLabel ? selectedLabel.value : '家';
+
+  btn.disabled = true;
+  btn.textContent = '保存中…';
+
+  const payload = {
+    user_id: currentUser.id || currentUser.username,
+    label, contact, phone, city, detail, district,
+    is_default: isDefault ? '1' : '0'
+  };
+
+  try {
+    let resp;
+    if (editAddrId) {
+      // Edit
+      payload.id = editAddrId;
+      resp = await fetch(`${API}/address`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      // Add
+      resp = await fetch(`${API}/address`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+    const data = await resp.json();
+    if (data.success) {
+      UIToast(editAddrId ? '修改成功' : '添加成功', 'success');
+      closeModal();
+      setTimeout(() => {
+        if (window._returnTo) {
+          const sep = window._returnTo.includes('?') ? '&' : '?';
+          location.href = window._returnTo + sep + (editAddrId ? 'changed=1' : 'added=1');
+        } else {
+          loadAddresses();
+        }
+      }, 400);
+    } else {
+      UIToast(data.message || '操作失败', 'error');
+    }
+  } catch {
+    UIToast('网络异常，请重试', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editAddrId ? '保存修改' : '保存地址';
+  }
+});
+
+// Delete
+document.getElementById('deleteBtn').addEventListener('click', () => doDelete(editAddrId));
+
+async function doDelete(addrId) {
+  if (!addrId) return;
+  UIConfirm('确认删除', '确定要删除该地址吗？', () => performDelete(addrId));
+}
+
+async function performDelete(addrId) {
+
+  try {
+    const uid = currentUser.id || currentUser.username;
+    const resp = await fetch(`${API}/address?id=${encodeURIComponent(addrId)}&user_id=${encodeURIComponent(uid)}`, {
+      method: 'DELETE'
+    });
+    const data = await resp.json();
+    if (data.success) {
+      UIToast('已删除', 'success');
+      closeModal();
+      setTimeout(() => {
+        if (window._returnTo) {
+          location.href = window._returnTo + (window._returnTo.includes('?') ? '&' : '?') + 'changed=1';
+        } else {
+          loadAddresses();
+        }
+      }, 400);
+    } else {
+      UIToast(data.message || '删除失败', 'error');
+    }
+  } catch {
+    UIToast('网络异常', 'error');
+  }
+}
+
+// ------------------------------------------------------------------
+// Events
+// ------------------------------------------------------------------
+function bindEvents() {
+  // Header back
+  document.getElementById('backBtn').addEventListener('click', () => {
+    if (window._returnTo) {
+      location.href = window._returnTo;
+    } else {
+      const ref = document.referrer;
+      if (ref && ref.includes('service.html')) {
+        history.back();
       } else {
-        result = Store_addAddress(data);
+        location.href = 'index.html';
       }
-
-      if (result.success) { UIToast(editId ? '地址已更新' : '地址已添加', 'success'); closeForm(); render(); }
-      else { UIToast(result.message || '保存失败', 'error'); }
     }
+  });
 
-    function delAddr(id) {
-      if (!confirm('确定删除该地址？')) return;
-      const result = Store_deleteAddress(id, currentUser.id);
-      if (result.success) { UIToast('地址已删除', 'success'); render(); }
-      else { UIToast(result.message || '删除失败', 'error'); }
-    }
+  // Add buttons
+  document.getElementById('addBtnHeader').addEventListener('click', openAdd);
+  document.getElementById('addBtnBottom').addEventListener('click', openAdd);
 
-    function setDefault(id) {
-      const result = Store_updateAddress(id, currentUser.id, { is_default: '1' });
-      if (result.success) { UIToast('已设为默认', 'success'); render(); }
-    }
+  // Modal close
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
 
-    render();
-  </script>
+  // Label chips
+  document.querySelectorAll('.label-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.label-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('input').checked = false;
+      });
+      chip.classList.add('selected');
+      chip.querySelector('input').checked = true;
+    });
+  });
+
+  // Default toggle
+  document.getElementById('defaultToggle').addEventListener('click', () => {
+    isDefault = !isDefault;
+    document.getElementById('defaultToggle').classList.toggle('on', isDefault);
+  });
+
+  // Keyboard dismiss modal on Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+}
+
+
+</script>
 </body>
 </html>

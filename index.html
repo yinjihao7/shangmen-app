@@ -2,340 +2,1388 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>上门服务</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>上门服务 - 首页</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/11.0.0/swiper-bundle.min.css" />
   <style>
-    :root { --primary: #6C63FF; --primary-dark: #5A52D5; --success: #10B981; --danger: #EF4444; --warn: #F59E0B; --bg: #F0F2F5; --text: #1E293B; --text-light: #64748B; --white: #fff; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 16px; }
+    /* ================================================================
+       变量 & 重置
+    ================================================================ */
+    :root {
+      --primary: #6C63FF;
+      --primary-dark: #5A52D5;
+      --primary-light: #8B84FF;
+      --primary-bg: #F0EFFF;
+      --accent: #FF6B9D;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --bg-page: #F4F6FA;
+      --bg-card: #FFFFFF;
+      --text-dark: #1E293B;
+      --text-mid: #475569;
+      --text-light: #94A3B8;
+      --border: #E8ECF0;
+      --shadow-sm: 0 2px 12px rgba(108, 99, 255, 0.08);
+      --shadow-md: 0 8px 24px rgba(108, 99, 255, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --tab-height: 60px;
+      --header-height: 56px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { height: 100%; }
-    body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100%; }
-    /* 顶部导航 */
-    .header { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; padding: 20px 20px 60px; position: relative; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
-    .header-title { font-size: 20px; font-weight: 700; }
-    .header-avatar { width: 40px; height: 40px; background: rgba(255,255,255,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
-    .header-username { font-size: 12px; opacity: 0.85; margin-top: 2px; text-align: center; }
-    /* Tab栏 */
-    .tabs { display: flex; background: #fff; border-radius: 16px 16px 0 0; margin-top: -44px; margin-left: 16px; margin-right: 16px; padding: 6px; gap: 4px; box-shadow: var(--shadow); }
-    .tab-btn { flex: 1; text-align: center; padding: 10px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--text-light); background: none; border: none; cursor: pointer; transition: 0.25s; }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    /* 内容区 */
-    .content { padding: 16px; padding-bottom: 80px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    /* 轮播 */
-    .banner-wrap { border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
-    .swiper-pagination-bullet { background: rgba(255,255,255,0.8) !important; }
-    .swiper-pagination-bullet-active { background: #fff !important; }
-    .banner-slide { height: 150px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-    /* 服务网格 */
-    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-    .service-card { background: #fff; border-radius: var(--radius); padding: 16px 8px; text-align: center; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
-    .service-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
-    .service-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 22px; }
-    .service-name { font-size: 13px; font-weight: 600; color: var(--text); }
-    .service-price { font-size: 11px; color: var(--text-light); margin-top: 2px; }
-    /* 订单卡片 */
-    .order-card { background: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
-    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .order-service { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .order-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
-    .order-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
-    .status-pending { background: #FEF3C7; color: #92400E; }
-    .status-confirmed { background: #DBEAFE; color: #1E40AF; }
-    .status-in_service { background: #D1FAE5; color: #065F46; }
-    .status-completed { background: #E0E7FF; color: #3730A3; }
-    .status-cancelled { background: #FEE2E2; color: #991B1B; }
-    .order-detail { font-size: 13px; color: var(--text-light); line-height: 1.7; }
-    .order-detail span { margin-right: 16px; }
-    .order-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; }
-    .order-amount { font-size: 16px; font-weight: 700; color: var(--danger); }
-    .btn-cancel { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--danger); color: var(--danger); background: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-cancel:hover { background: var(--danger); color: #fff; }
-    .empty-tip { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
-    .empty-tip i { font-size: 48px; margin-bottom: 12px; color: #CBD5E1; display: block; }
-    /* 我的页面 */
-    .profile-card { background: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); }
-    .profile-info { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .profile-avatar { width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary), #8B5CF6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; }
-    .profile-name { font-size: 18px; font-weight: 700; }
-    .profile-uid { font-size: 12px; color: var(--text-light); margin-top: 2px; }
-    .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #F1F5F9; cursor: pointer; }
+    html { font-size: 14px; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-dark);
+      height: 100vh;
+      overflow: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ================================================================
+       整体布局：顶部 + 内容 + 底部Tab
+    ================================================================ */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ================================================================
+       顶部导航栏（固定）
+    ================================================================ */
+    .header {
+      flex-shrink: 0;
+      height: var(--header-height);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(108, 99, 255, 0.3);
+    }
+    .header-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .header-search {
+      flex: 1;
+      margin: 0 12px;
+      position: relative;
+    }
+    .header-search input {
+      width: 100%;
+      height: 34px;
+      border: none;
+      border-radius: 17px;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 0 14px 0 36px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .header-search input::placeholder { color: rgba(255,255,255,0.72); }
+    .header-search input:focus { background: rgba(255,255,255,0.35); }
+    .header-search i {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.82);
+      font-size: 13px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      color: #fff;
+      font-size: 17px;
+    }
+    .header-actions i { cursor: pointer; transition: var(--transition); }
+    .header-actions i:active { transform: scale(0.88); }
+
+    /* ================================================================
+       主内容区（flex:1 自动填满中间）
+    ================================================================ */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      /* 底部留出 Tab 高度 + safe-area */
+      padding-bottom: calc(var(--tab-height) + var(--safe-bottom) + 4px);
+    }
+
+    /* ================================================================
+       Tab 页面内容（JS 切换显示）
+    ================================================================ */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ================================================================
+       Banner 轮播
+    ================================================================ */
+    .banner-section { padding: 14px 16px 0; }
+    .banner-swiper {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .banner-swiper .swiper-pagination-bullet {
+      background: rgba(255,255,255,0.7);
+      width: 6px;
+      height: 6px;
+      border-radius: 3px;
+      transition: var(--transition);
+    }
+    .banner-swiper .swiper-pagination-bullet-active {
+      background: #fff;
+      width: 18px;
+    }
+    .banner-slide {
+      width: 100%;
+      height: 150px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-slide img { width: 100%; height: 100%; object-fit: cover; }
+    .banner-slide.banner-1 { background: linear-gradient(135deg, #6C63FF 0%, #FF6B9D 100%); }
+    .banner-slide.banner-2 { background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 100%); }
+    .banner-slide.banner-3 { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
+    .banner-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      text-align: center;
+    }
+    .banner-text h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .banner-text p { font-size: 12px; opacity: 0.85; }
+    .banner-tag {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(108,99,255,0.88);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* ================================================================
+       区块标题
+    ================================================================ */
+    .section { padding: 18px 16px 0; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 15px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .section-more {
+      font-size: 11.5px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* ================================================================
+       服务金刚区（3列网格）
+    ================================================================ */
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .service-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px 8px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .service-card:active {
+      transform: scale(0.95);
+      border-color: var(--primary-light);
+    }
+    .service-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 9px;
+      font-size: 20px;
+    }
+    .service-name { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 3px; }
+    .service-desc { font-size: 10.5px; color: var(--text-light); }
+
+    .icon-cooking   { background: #FFF3E0; color: #FF9800; }
+    .icon-pet       { background: #E8F5E9; color: #4CAF50; }
+    .icon-plant     { background: #E3F2FD; color: #2196F3; }
+    .icon-laundry   { background: #F3E5F5; color: #9C27B0; }
+    .icon-cleaning  { background: #E0F7FA; color: #00BCD4; }
+    .icon-massage   { background: #FCE4EC; color: #E91E63; }
+    .icon-hairstyle { background: #FFF8E1; color: #FFC107; }
+    .icon-repair    { background: #EFEBE9; color: #795548; }
+    .icon-medical   { background: #FFEBEE; color: #F44336; }
+
+    /* ================================================================
+       快捷入口（2列）
+    ================================================================ */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .quick-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .quick-card:active { transform: scale(0.97); border-color: var(--primary-light); }
+    .quick-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .quick-info h4 { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
+    .quick-info p  { font-size: 10.5px; color: var(--text-light); }
+    .q1 .quick-icon { background: #FFF3E0; color: #FF9800; }
+    .q2 .quick-icon { background: #E8F5E9; color: #4CAF50; }
+    .q3 .quick-icon { background: #F3E5F5; color: #9C27B0; }
+    .q4 .quick-icon { background: #E3F2FD; color: #2196F3; }
+
+    /* ================================================================
+       公告
+    ================================================================ */
+    .notice-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .notice-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .notice-swiper { flex: 1; height: 20px; overflow: hidden; }
+    .notice-swiper .swiper-slide {
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================================================================
+       优惠活动
+    ================================================================ */
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .promo-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .promo-card:active { transform: scale(0.97); }
+    .promo-img {
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #fff;
+    }
+    .promo-card:nth-child(1) .promo-img { background: linear-gradient(135deg,#FF6B9D,#FF9A8B); }
+    .promo-card:nth-child(2) .promo-img { background: linear-gradient(135deg,#6C63FF,#8B84FF); }
+    .promo-card:nth-child(3) .promo-img { background: linear-gradient(135deg,#4FACFE,#00F2FE); }
+    .promo-text { padding: 7px 7px 9px; }
+    .promo-title { font-size: 11.5px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
+    .promo-sub   { font-size: 10px; color: var(--text-light); }
+
+    /* ================================================================
+       底部 Tab 栏
+    ================================================================ */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--tab-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-light);
+      font-size: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      padding: 6px 0;
+      -webkit-tap-highlight-color: transparent;
+      border: none;
+      background: none;
+    }
+    .tab-item i { font-size: 20px; transition: var(--transition); }
+    .tab-item.active { color: var(--primary); }
+    .tab-item.active i { transform: scale(1.1); }
+
+    /* ================================================================
+       订单页
+    ================================================================ */
+    .order-tabs {
+      display: flex;
+      background: var(--bg-card);
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-tab {
+      flex: 1;
+      padding: 13px 0;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-light);
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+    .order-tab.active { color: var(--primary); font-weight: 600; }
+    .order-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .order-list { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .order-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .order-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-no { font-size: 11.5px; color: var(--text-light); }
+    .order-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .status-pending    { background: #FFF3E0; color: #FF9800; }
+    .status-processing { background: #E3F2FD; color: #2196F3; }
+    .status-done       { background: #E8F5E9; color: #4CAF50; }
+    .status-cancelled  { background: #FFEBEE; color: #EF5350; }
+    .order-item { display: flex; gap: 11px; align-items: center; margin-bottom: 10px; }
+    .order-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .order-item-info { flex: 1; }
+    .item-name { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 3px; }
+    .item-time { font-size: 11px; color: var(--text-light); }
+    .order-item-price { font-size: 15px; font-weight: 700; color: var(--danger); }
+    .order-card-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+    .order-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+    .order-btn-cancel  { background: var(--bg-page); color: var(--text-mid); }
+    .order-btn-confirm { background: var(--primary);  color: #fff; }
+    .order-btn:active  { transform: scale(0.95); }
+    .order-empty {
+      padding: 56px 0;
+      text-align: center;
+      color: var(--text-light);
+    }
+    .order-empty i { font-size: 52px; margin-bottom: 14px; opacity: 0.3; display: block; }
+    .order-empty p { font-size: 13.5px; }
+
+    /* ================================================================
+       我的页面
+    ================================================================ */
+    .profile-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      padding: 26px 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-header::before {
+      content: '';
+      position: absolute;
+      top: -28px;
+      right: -28px;
+      width: 130px;
+      height: 130px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    .profile-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      border: 2.5px solid rgba(255,255,255,0.55);
+      flex-shrink: 0;
+    }
+    .profile-detail { flex: 1; }
+    .profile-nickname { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .profile-phone {
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.72);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .profile-stats {
+      display: flex;
+      gap: 22px;
+      margin-top: 15px;
+      position: relative;
+      z-index: 1;
+    }
+    .profile-stat { text-align: center; color: #fff; cursor: pointer; }
+    .profile-stat .stat-num  { font-size: 17px; font-weight: 700; display: block; }
+    .profile-stat .stat-label { font-size: 10.5px; opacity: 0.72; }
+
+    /* 会员卡 */
+    .vip-card {
+      margin: -12px 16px 0;
+      background: linear-gradient(135deg, #2D1B69, #6C63FF);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 8px 24px rgba(108,99,255,0.32);
+      position: relative;
+      z-index: 2;
+    }
+    .vip-card i { font-size: 26px; opacity: 0.9; }
+    .vip-info h4 { font-size: 13.5px; font-weight: 600; }
+    .vip-info p  { font-size: 10.5px; opacity: 0.68; margin-top: 2px; }
+    .vip-btn {
+      margin-left: auto;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      font-size: 11.5px;
+      padding: 5px 13px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* 菜单 */
+    .menu-section { padding: 14px 16px; }
+    .menu-group {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 15px;
+      cursor: pointer;
+      transition: var(--transition);
+      border-bottom: 1px solid var(--border);
+    }
     .menu-item:last-child { border-bottom: none; }
-    .menu-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-    .menu-left i { width: 24px; text-align: center; color: var(--primary); }
-    .menu-arrow { color: #CBD5E1; }
-    .btn-logout { width: 100%; padding: 14px; background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 12px; color: var(--danger); font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .btn-logout:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
-    /* Toast */
-    .ui-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #1E1E2E; color: #fff; padding: 12px 20px; border-radius: 50px; font-size: 13.5px; font-weight: 500; z-index: 99999; opacity: 0; pointer-events: none; transition: all 0.3s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .menu-item:active { background: var(--primary-bg); }
+    .menu-icon {
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      margin-right: 11px;
+      flex-shrink: 0;
+    }
+    .menu-text { flex: 1; font-size: 13.5px; color: var(--text-dark); font-weight: 500; }
+    .menu-arrow { font-size: 11px; color: var(--text-light); }
+    .menu-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-right: 7px;
+    }
+    .logout-btn {
+      display: block;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--danger);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border: none;
+      width: 100%;
+    }
+    .logout-btn:active { transform: scale(0.97); background: #FFF5F5; }
+
+    /* ================================================================
+       Toast 弹窗
+    ================================================================ */
+    .ui-toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #1E1E2E;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
     .ui-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .ui-toast i { font-size: 16px; }
-    .toast-success i { color: #34D399; }
-    .toast-error i { color: #F87171; }
-    .toast-warn i { color: #FBBF24; }
-    /* 确认弹窗 */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; }
-    .modal-overlay.show { display: flex; }
-    .modal-card { background: #fff; border-radius: 20px; padding: 24px; width: 300px; text-align: center; }
-    .modal-icon { width: 56px; height: 56px; background: #FEE2E2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--danger); font-size: 24px; }
-    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-    .modal-msg { font-size: 13px; color: var(--text-light); margin-bottom: 20px; }
-    .modal-btns { display: flex; gap: 10px; }
-    .modal-btn { flex: 1; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: 0.2s; }
-    .modal-btn-cancel { background: #F1F5F9; color: var(--text-light); }
-    .modal-btn-ok { background: var(--danger); color: #fff; }
+    .ui-toast.toast-success i { color: #34D399; }
+    .ui-toast.toast-error i { color: #F87171; }
+    .ui-toast.toast-warn i { color: #FBBF24; }
+    .ui-toast.toast-info i { color: #60A5FA; }
+
+    /* ================================================================
+       Confirm 确认弹窗
+    ================================================================ */
+    .ui-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.52);
+      z-index: 99990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .ui-overlay.show { opacity: 1; pointer-events: auto; }
+    .ui-dialog {
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px 24px 22px;
+      width: 300px;
+      text-align: center;
+      transform: scale(0.85);
+      transition: transform 0.25s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .ui-overlay.show .ui-dialog { transform: scale(1); }
+    .ui-dialog-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 24px;
+    }
+    .ui-dialog-icon.icon-warn { background: #FEF3C7; color: #F59E0B; }
+    .ui-dialog-icon.icon-danger { background: #FEE2E2; color: #EF4444; }
+    .ui-dialog-icon.icon-success { background: #D1FAE5; color: #10B981; }
+    .ui-dialog-title { font-size: 17px; font-weight: 700; color: #1A1A2E; margin-bottom: 8px; }
+    .ui-dialog-msg { font-size: 13.5px; color: #64748B; line-height: 1.5; margin-bottom: 22px; }
+    .ui-dialog-actions { display: flex; gap: 10px; }
+    .ui-btn {
+      flex: 1; height: 44px;
+      border-radius: 12px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all 0.2s;
+    }
+    .ui-btn-cancel { background: #F1F5F9; color: #64748B; }
+    .ui-btn-cancel:active { background: #E2E8F0; }
+    .ui-btn-confirm { background: var(--primary); color: #fff; }
+    .ui-btn-confirm:active { background: var(--primary-dark); }
+
+    /* ================================================================
+       响应式
+    ================================================================ */
+    @media (min-width: 480px) {
+      .banner-slide { height: 172px; }
+      .service-grid { gap: 16px; }
+    }
+    @media (max-width: 360px) {
+      html { font-size: 13px; }
+      .service-card { padding: 13px 6px 10px; }
+      .service-icon { width: 44px; height: 44px; font-size: 19px; }
+    }
   </style>
 </head>
 <body>
-  <!-- Toast -->
-  <div class="ui-toast" id="uiToast"><i class="fa-solid fa-info-circle"></i><span id="uiToastMsg"></span></div>
 
-  <!-- 确认弹窗 -->
-  <div class="modal-overlay" id="confirmModal">
-    <div class="modal-card">
-      <div class="modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-      <div class="modal-title" id="modalTitle">确认操作</div>
-      <div class="modal-msg" id="modalMsg">确定要执行此操作吗？</div>
-      <div class="modal-btns">
-        <button class="modal-btn modal-btn-cancel" id="modalCancel">取消</button>
-        <button class="modal-btn modal-btn-ok" id="modalOk">确定</button>
-      </div>
+<div class="app">
+
+  <!-- ============================================================
+       顶部导航栏
+  ============================================================ -->
+  <header class="header">
+    <div class="header-location">
+      <i class="fa-solid fa-location-dot"></i>
+      <span>广州</span>
+      <i class="fa-solid fa-chevron-down" style="font-size:9px;opacity:0.65"></i>
     </div>
-  </div>
-
-  <!-- 顶部 -->
-  <div class="header">
-    <div class="header-top">
-      <div></div>
-      <div class="header-title">上门服务</div>
-      <div style="width:40px"></div>
+    <div class="header-search">
+      <i class="fa-solid fa-search"></i>
+      <input type="text" placeholder="搜索服务、技师…" id="searchInput" />
     </div>
-  </div>
+    <div class="header-actions">
+      <i class="fa-regular fa-bell"></i>
+      <i class="fa-solid fa-headset"></i>
+    </div>
+  </header>
 
-  <!-- Tab栏 -->
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="home">首页</button>
-    <button class="tab-btn" data-tab="orders">订单</button>
-    <button class="tab-btn" data-tab="mine">我的</button>
-  </div>
+  <!-- ============================================================
+       主内容区
+  ============================================================ -->
+  <div class="content-area">
 
-  <!-- 内容 -->
-  <div class="content">
-    <!-- 首页 -->
-    <div class="tab-panel active" id="tab-home">
-      <!-- 轮播 -->
-      <div class="banner-wrap">
-        <div class="swiper" id="bannerSwiper">
+    <!-- ========== Tab 1: 首页 ========== -->
+    <div class="tab-content active" id="tab-home">
+
+      <!-- Banner -->
+      <div class="banner-section">
+        <div class="swiper banner-swiper">
           <div class="swiper-wrapper">
-            <div class="swiper-slide"><div class="banner-slide" style="background:linear-gradient(135deg,#6C63FF,#8B5CF6)">🏠 上门服务 方便快捷</div></div>
-            <div class="swiper-slide"><div class="banner-slide" style="background:linear-gradient(135deg,#FF7043,#FF5722)">🍳 专业厨师 上门做饭</div></div>
-            <div class="swiper-slide"><div class="banner-slide" style="background:linear-gradient(135deg,#26A69A,#00897B)">🐾 细心照料 宠物服务</div></div>
+            <div class="swiper-slide">
+              <div class="banner-slide banner-1">
+                <div class="banner-text">
+                  <h3>专业上门服务</h3>
+                  <p>足不出户，服务到家</p>
+                </div>
+                <span class="banner-tag">热门推荐</span>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="banner-slide banner-2">
+                <div class="banner-text">
+                  <h3>新用户首单立减</h3>
+                  <p>限时优惠，先到先得</p>
+                </div>
+                <span class="banner-tag">限时活动</span>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="banner-slide banner-3">
+                <div class="banner-text">
+                  <h3>认证技师 放心预约</h3>
+                  <p>专业培训，品质保障</p>
+                </div>
+                <span class="banner-tag">品质保证</span>
+              </div>
+            </div>
           </div>
           <div class="swiper-pagination"></div>
         </div>
       </div>
 
-      <!-- 服务入口 -->
-      <div class="section-title"><i class="fa-solid fa-th-large" style="color:var(--primary)"></i>全部服务</div>
-      <div class="service-grid" id="serviceGrid"></div>
-    </div>
-
-    <!-- 订单 -->
-    <div class="tab-panel" id="tab-orders">
-      <div class="section-title"><i class="fa-solid fa-receipt" style="color:var(--primary)"></i>我的订单</div>
-      <div id="orderList"></div>
-    </div>
-
-    <!-- 我的 -->
-    <div class="tab-panel" id="tab-mine">
-      <div class="profile-card">
-        <div class="profile-info">
-          <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
-          <div>
-            <div class="profile-name" id="profileName">—</div>
-            <div class="profile-uid" id="profileUid">—</div>
+      <!-- 服务金刚区 -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">全部服务</span>
+          <span class="section-more">更多 <i class="fa-solid fa-chevron-right"></i></span>
+        </div>
+        <div class="service-grid">
+          <div class="service-card" data-service="cooking">
+            <div class="service-icon icon-cooking"><i class="fa-solid fa-fire-burner"></i></div>
+            <div class="service-name">上门做饭</div>
+            <div class="service-desc">私厨到家</div>
+          </div>
+          <div class="service-card" data-service="pet">
+            <div class="service-icon icon-pet"><i class="fa-solid fa-paw"></i></div>
+            <div class="service-name">上门喂宠</div>
+            <div class="service-desc">萌宠托管</div>
+          </div>
+          <div class="service-card" data-service="plant">
+            <div class="service-icon icon-plant"><i class="fa-solid fa-seedling"></i></div>
+            <div class="service-name">上门浇花</div>
+            <div class="service-desc">绿植养护</div>
+          </div>
+          <div class="service-card" data-service="laundry">
+            <div class="service-icon icon-laundry"><i class="fa-solid fa-jug-detergent"></i></div>
+            <div class="service-name">上门洗衣</div>
+            <div class="service-desc">干洗熨烫</div>
+          </div>
+          <div class="service-card" data-service="cleaning">
+            <div class="service-icon icon-cleaning"><i class="fa-solid fa-broom"></i></div>
+            <div class="service-name">上门保洁</div>
+            <div class="service-desc">深度清洁</div>
+          </div>
+          <div class="service-card" data-service="massage">
+            <div class="service-icon icon-massage"><i class="fa-solid fa-spa"></i></div>
+            <div class="service-name">上门按摩</div>
+            <div class="service-desc">推拿理疗</div>
+          </div>
+          <div class="service-card" data-service="hairstyle">
+            <div class="service-icon icon-hairstyle"><i class="fa-solid fa-scissors"></i></div>
+            <div class="service-name">上门美发</div>
+            <div class="service-desc">造型设计</div>
+          </div>
+          <div class="service-card" data-service="repair">
+            <div class="service-icon icon-repair"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            <div class="service-name">上门维修</div>
+            <div class="service-desc">家电安装</div>
+          </div>
+          <div class="service-card" data-service="medical">
+            <div class="service-icon icon-medical"><i class="fa-solid fa-truck-medical"></i></div>
+            <div class="service-name">上门陪诊</div>
+            <div class="service-desc">就医陪护</div>
           </div>
         </div>
       </div>
-      <div class="profile-card">
-        <div class="menu-item" onclick="window.location.href='address.html'">
-          <div class="menu-left"><i class="fa-solid fa-location-dot"></i>我的地址</div>
-          <div class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+      <!-- 快捷入口 -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">快捷入口</span>
         </div>
-        <div class="menu-item" onclick="window.location.href='service.html'">
-          <div class="menu-left"><i class="fa-solid fa-clock-rotate-left"></i>快速下单</div>
-          <div class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="quick-grid">
+          <div class="quick-card">
+            <div class="quick-icon"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="quick-info"><h4>预约记录</h4><p>查看我的预约</p></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon"><i class="fa-solid fa-heart"></i></div>
+            <div class="quick-info"><h4>我的收藏</h4><p>收藏的服务</p></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon"><i class="fa-solid fa-coupon"></i></div>
+            <div class="quick-info"><h4>优惠券</h4><p>查看可用优惠</p></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="quick-info"><h4>服务评价</h4><p>评价已完成订单</p></div>
+          </div>
         </div>
       </div>
-      <button class="btn-logout" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</button>
-    </div>
+
+      <!-- 公告 -->
+      <div class="section">
+        <div class="notice-card">
+          <div class="notice-icon"><i class="fa-solid fa-bullhorn"></i></div>
+          <div class="swiper notice-swiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">🎉 新功能上线：支持立即预约，一键下单更便捷！</div>
+              <div class="swiper-slide">📢 温馨提示：节假日服务需提前24小时预约</div>
+              <div class="swiper-slide">🔥 本周热门：上门做饭服务限时8折，速来抢购！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 优惠活动 -->
+      <div class="section" style="padding-bottom: 8px;">
+        <div class="section-header">
+          <span class="section-title">优惠活动</span>
+          <span class="section-more">更多 <i class="fa-solid fa-chevron-right"></i></span>
+        </div>
+        <div class="promo-grid">
+          <div class="promo-card">
+            <div class="promo-img"><i class="fa-solid fa-fire"></i></div>
+            <div class="promo-text">
+              <div class="promo-title">新客专享</div>
+              <div class="promo-sub">首单满99减30</div>
+            </div>
+          </div>
+          <div class="promo-card">
+            <div class="promo-img"><i class="fa-solid fa-star"></i></div>
+            <div class="promo-text">
+              <div class="promo-title">会员日</div>
+              <div class="promo-sub">每月15日5折起</div>
+            </div>
+          </div>
+          <div class="promo-card">
+            <div class="promo-img"><i class="fa-solid fa-share-nodes"></i></div>
+            <div class="promo-text">
+              <div class="promo-title">邀请有礼</div>
+              <div class="promo-sub">邀请好友得优惠券</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-home -->
+
+
+    <!-- ========== Tab 2: 订单 ========== -->
+    <div class="tab-content" id="tab-order">
+      <div class="order-tabs" id="orderTabs">
+        <div class="order-tab active" data-status="all">全部</div>
+        <div class="order-tab" data-status="pending">待支付</div>
+        <div class="order-tab" data-status="processing">服务中</div>
+        <div class="order-tab" data-status="done">已完成</div>
+      </div>
+      <div class="order-list" id="orderList">
+        <div class="order-empty">
+          <i class="fa-regular fa-clipboard"></i>
+          <p>暂无订单</p>
+        </div>
+      </div>
+    </div><!-- /tab-order -->
+
+
+    <!-- ========== Tab 3: 我的 ========== -->
+    <div class="tab-content" id="tab-profile">
+      <div class="profile-header">
+        <div class="profile-info">
+          <div class="profile-avatar"><i class="fa-regular fa-user"></i></div>
+          <div class="profile-detail">
+            <div class="profile-nickname" id="profileNickname">加载中…</div>
+            <div class="profile-phone">
+              <i class="fa-solid fa-mobile-screen"></i>
+              <span id="profilePhone">— — — — — — —</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><span class="stat-num" id="statFavorite">0</span><span class="stat-label">收藏</span></div>
+          <div class="profile-stat"><span class="stat-num" id="statCoupon">0</span><span class="stat-label">优惠券</span></div>
+          <div class="profile-stat"><span class="stat-num" id="statOrder">0</span><span class="stat-label">订单</span></div>
+        </div>
+      </div>
+
+      <!-- 会员卡 -->
+      <div class="vip-card">
+        <i class="fa-solid fa-crown"></i>
+        <div class="vip-info">
+          <h4>成为会员</h4>
+          <p>开通即享专属折扣，最高省30%</p>
+        </div>
+        <button class="vip-btn">立即开通</button>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-group">
+          <div class="menu-item"><div class="menu-icon" style="background:#E3F2FD;color:#2196F3"><i class="fa-solid fa-list"></i></div><span class="menu-text">我的订单</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+          <div class="menu-item"><div class="menu-icon" style="background:#FFF3E0;color:#FF9800"><i class="fa-solid fa-heart"></i></div><span class="menu-text">我的收藏</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+          <div class="menu-item"><div class="menu-icon" style="background:#E8F5E9;color:#4CAF50"><i class="fa-solid fa-coupon"></i></div><span class="menu-text">优惠券</span><span class="menu-badge">3</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+        </div>
+        <div class="menu-group">
+          <div class="menu-item"><div class="menu-icon" style="background:#F3E5F5;color:#9C27B0"><i class="fa-solid fa-location-dot"></i></div><span class="menu-text">地址管理</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+          <div class="menu-item"><div class="menu-icon" style="background:#E0F7FA;color:#00BCD4"><i class="fa-solid fa-bell"></i></div><span class="menu-text">消息通知</span><span class="menu-badge">2</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+          <div class="menu-item"><div class="menu-icon" style="background:#FFF8E1;color:#FFC107"><i class="fa-solid fa-gear"></i></div><span class="menu-text">设置</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+          <div class="menu-item"><div class="menu-icon" style="background:#FFEBEE;color:#EF5350"><i class="fa-solid fa-circle-question"></i></div><span class="menu-text">帮助与反馈</span><span class="menu-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>&nbsp;退出登录
+        </button>
+      </div>
+    </div><!-- /tab-profile -->
+
+  </div><!-- /content-area -->
+
+
+  <!-- ============================================================
+       底部 Tab 栏
+  ============================================================ -->
+  <div class="tab-bar">
+    <button class="tab-item active" data-tab="home">
+      <i class="fa-solid fa-house"></i>
+      <span>首页</span>
+    </button>
+    <button class="tab-item" data-tab="order">
+      <i class="fa-regular fa-clipboard"></i>
+      <span>订单</span>
+    </button>
+    <button class="tab-item" data-tab="profile">
+      <i class="fa-regular fa-user"></i>
+      <span>我的</span>
+    </button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="store.js"></script>
-  <script>
-    // ── 初始化 ─────────────────────────────────────────────
-    const currentUser = JSON.parse(localStorage.getItem('shangmen_user') || 'null');
-    if (!currentUser) { window.location.href = 'login.html'; }
+</div><!-- /app -->
 
-    // ── Toast ──────────────────────────────────────────────
-    function UIToast(msg, type = 'info') {
-      const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' };
-      const toast = document.getElementById('uiToast');
-      toast.className = 'ui-toast show toast-' + type;
-      toast.querySelector('i').className = 'fa-solid ' + (icons[type] || icons.info);
-      document.getElementById('uiToastMsg').textContent = msg;
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
-    }
+<!-- Toast -->
+<div class="ui-toast" id="uiToast"><i class="fa-solid fa-info-circle"></i><span id="uiToastMsg"></span></div>
 
-    // ── 确认弹窗 ───────────────────────────────────────────
-    function UIConfirm(title, msg, onOk) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalMsg').textContent = msg;
-      const overlay = document.getElementById('confirmModal');
-      overlay.classList.add('show');
-      document.getElementById('modalOk').onclick = () => { overlay.classList.remove('show'); onOk(); };
-      document.getElementById('modalCancel').onclick = () => overlay.classList.remove('show');
-    }
+<!-- Confirm -->
+<div class="ui-overlay" id="uiConfirmOverlay">
+  <div class="ui-dialog">
+    <div class="ui-dialog-icon icon-danger" id="confirmIcon"><i class="fa-solid fa-circle-xmark"></i></div>
+    <div class="ui-dialog-title" id="confirmTitle">确认取消</div>
+    <div class="ui-dialog-msg" id="confirmMsg">确定要取消该订单吗？</div>
+    <div class="ui-dialog-actions">
+      <button class="ui-btn ui-btn-cancel" id="confirmCancel">取消</button>
+      <button class="ui-btn ui-btn-confirm" id="confirmOk">确定</button>
+    </div>
+  </div>
+</div>
 
-    // ── Tab 切换 ───────────────────────────────────────────
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'orders') renderOrders();
-      });
+<!-- Swiper -->
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/11.0.0/swiper-bundle.min.js"></script>
+<!-- API 基础地址配置（本地/云端切换） -->
+<script src="config.js"></script>
+<script>
+  // ================================================================
+  // 1. 登录验证：未登录 → 返回登录页
+  // ================================================================
+  const currentUser = JSON.parse(localStorage.getItem('shangmen_user') || 'null');
+  if (!currentUser) {
+    window.location.href = 'login.html';
+  }
+
+  // ================================================================
+  // 2. 统一弹窗组件
+  // ================================================================
+  function UIToast(msg, type = 'info') {
+    const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+    const toast = document.getElementById('uiToast');
+    const icon = toast.querySelector('i');
+    toast.className = 'ui-toast toast-' + type + ' show';
+    icon.className = 'fa-solid ' + (icons[type] || icons.info);
+    document.getElementById('uiToastMsg').textContent = msg;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function UIConfirm(title, msg, onOk, iconType = 'danger') {
+    const overlay = document.getElementById('uiConfirmOverlay');
+    const iconEl = document.getElementById('confirmIcon');
+    const icons = { warn: 'fa-circle-exclamation', danger: 'fa-circle-xmark', success: 'fa-circle-check' };
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    iconEl.className = 'ui-dialog-icon icon-' + iconType;
+    iconEl.querySelector('i').className = 'fa-solid ' + (icons[iconType] || icons.danger);
+    overlay.classList.add('show');
+    document.getElementById('confirmOk').onclick = function() {
+      overlay.classList.remove('show');
+      if (onOk) onOk();
+    };
+    document.getElementById('confirmCancel').onclick = function() {
+      overlay.classList.remove('show');
+    };
+  }
+
+  // ================================================================
+  // 3. Banner Swiper（只初始化存在的实例）
+  // ================================================================
+  if (document.querySelector('.banner-swiper')) {
+    new Swiper('.banner-swiper', {
+      loop: true,
+      autoplay: { delay: 3500, disableOnInteraction: false },
+      pagination: { el: '.banner-swiper .swiper-pagination', clickable: true },
     });
+  }
 
-    // ── 轮播 ──────────────────────────────────────────────
-    new Swiper('#bannerSwiper', { autoplay: { delay: 3000 }, pagination: { el: '.swiper-pagination', clickable: true } });
+  // ================================================================
+  // 4. 公告 Swiper（只初始化存在的实例）
+  // ================================================================
+  if (document.querySelector('.notice-swiper')) {
+    new Swiper('.notice-swiper', {
+      direction: 'vertical',
+      loop: true,
+      autoplay: { delay: 3000, disableOnInteraction: false },
+      height: 20,
+    });
+  }
 
-    // ── 服务数据 ───────────────────────────────────────────
-    const SERVICES = [
-      { key: 'cooking',    name: '上门做饭',    icon: 'fa-fire-burner',   color: '#FF7043', price: '¥98起' },
-      { key: 'pet',        name: '上门喂宠',    icon: 'fa-paw',           color: '#26A69A', price: '¥39起' },
-      { key: 'plant',       name: '上门浇花',    icon: 'fa-seedling',      color: '#43A047', price: '¥49起' },
-      { key: 'laundry',    name: '上门洗衣',    icon: 'fa-jug-detergent',  color: '#9C27B0', price: '¥49起' },
-      { key: 'cleaning',   name: '上门保洁',    icon: 'fa-broom',          color: '#00ACC1', price: '¥98起' },
-      { key: 'massage',    name: '上门按摩',    icon: 'fa-spa',            color: '#E91E63', price: '¥128起' },
-      { key: 'hairstyle',  name: '上门美发',    icon: 'fa-scissors',       color: '#FF8F00', price: '¥38起' },
-      { key: 'repair',     name: '上门维修',    icon: 'fa-screwdriver-wrench', color: '#795548', price: '¥68起' },
-      { key: 'medical',    name: '上门陪诊',    icon: 'fa-truck-medical',  color: '#D32F2F', price: '¥128起' },
-    ];
+  // ================================================================
+  // 5. Tab 切换（纯 JS，简单可靠）
+  // ================================================================
+  const tabItems  = document.querySelectorAll('.tab-item');
+  const tabPages  = document.querySelectorAll('.tab-content');
 
-    function renderServices() {
-      const grid = document.getElementById('serviceGrid');
-      grid.innerHTML = SERVICES.map(s => `
-        <div class="service-card" onclick="window.location.href='service.html?service=${s.key}'">
-          <div class="service-icon" style="background:${s.color}20;color:${s.color}">
-            <i class="fa-solid ${s.icon}"></i>
-          </div>
-          <div class="service-name">${s.name}</div>
-          <div class="service-price">${s.price}</div>
-        </div>
-      `).join('');
+  function switchTab(tabName) {
+    // 更新 Tab 按钮状态
+    tabItems.forEach(item => {
+      item.classList.toggle('active', item.dataset.tab === tabName);
+    });
+    // 切换页面显示
+    tabPages.forEach(page => {
+      page.classList.toggle('active', page.id === 'tab-' + tabName);
+    });
+    // 触发页面初始化
+    if (tabName === 'order') {
+      loadOrders();
+    } else if (tabName === 'profile') {
+      initProfile();
     }
+  }
 
-    // ── 订单渲染 ───────────────────────────────────────────
-    const SERVICE_META = { cooking:{icon:'fa-fire-burner',color:'#FF7043'}, pet:{icon:'fa-paw',color:'#26A69A'}, plant:{icon:'fa-seedling',color:'#43A047'}, laundry:{icon:'fa-jug-detergent',color:'#9C27B0'}, cleaning:{icon:'fa-broom',color:'#00ACC1'}, massage:{icon:'fa-spa',color:'#E91E63'}, hairstyle:{icon:'fa-scissors',color:'#FF8F00'}, repair:{icon:'fa-screwdriver-wrench',color:'#795548'}, medical:{icon:'fa-truck-medical',color:'#D32F2F'} };
-    const STATUS_TEXT = { pending:'待确认', confirmed:'已确认', in_service:'服务中', completed:'已完成', cancelled:'已取消' };
+  tabItems.forEach(item => {
+    item.addEventListener('click', () => switchTab(item.dataset.tab));
+  });
 
-    function extraSummary(service_type, extraStr) {
-      try {
-        const e = JSON.parse(extraStr || '{}');
-        const parts = [];
-        if (service_type === 'cooking') {
-          if (e.cuisine) parts.push(e.cuisine);
-          if (e.persons) parts.push(e.persons + '人');
-          if (e.extras && e.extras.length) parts.push(e.extras.join('·'));
-        } else if (service_type === 'pet') {
-          if (e.pet_type) parts.push(e.pet_type);
-          if (e.pet_count) parts.push(e.pet_count + '只');
-          if (e.pet_services && e.pet_services.length) parts.push(e.pet_services.join('·'));
-        } else if (service_type === 'plant') {
-          if (e.plant_type) parts.push(e.plant_type);
-          if (e.plant_count) parts.push(e.plant_count + '盆');
-        } else if (e.cleaning_type) {
-          parts.push(e.cleaning_type);
-          if (e.cleaning_rooms) parts.push(e.cleaning_rooms + '室');
-        } else if (e.repair_type) {
-          parts.push(e.repair_type);
-        } else if (e.medical_type) {
-          parts.push(e.medical_type);
-          if (e.hospital_name) parts.push(e.hospital_name);
-        } else if (e.massage_type) {
-          parts.push(e.massage_type);
-          if (e.massage_duration) parts.push(e.massage_duration);
-        } else if (e.hair_service) {
-          parts.push(e.hair_service);
-        }
-        return parts.join(' / ') || service_type;
-      } catch { return service_type; }
+  // ================================================================
+  // 6. 加载用户信息
+  // ================================================================
+  function initProfile() {
+    if (currentUser) {
+      document.getElementById('profileNickname').textContent =
+        currentUser.username || '用户';
+      const phoneEl = document.getElementById('profilePhone');
+      if (phoneEl && currentUser.phone) {
+        phoneEl.textContent = currentUser.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+      }
     }
+  }
 
-    function renderOrders() {
-      const orders = Store_getOrders(currentUser.id);
-      const list = document.getElementById('orderList');
-      if (!orders.length) {
-        list.innerHTML = '<div class="empty-tip"><i class="fa-solid fa-receipt"></i>暂无订单<br><br><button class="btn-login" style="background:var(--primary);color:#fff;border:none;border-radius:12px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer" onclick="document.querySelector(\'[data-tab=home]\').click()">去下单</button></div>';
+  // ================================================================
+  // 7. 加载订单列表
+  // ================================================================
+  const statusMap = {
+    pending:   { label: '待确认', cls: 'status-pending'    },
+    confirmed: { label: '已确认', cls: 'status-processing' },
+    in_service:{ label: '服务中', cls: 'status-processing' },
+    completed: { label: '已完成', cls: 'status-done'       },
+    cancelled: { label: '已取消', cls: 'status-cancelled'  },
+  };
+  const iconMap = {
+    cooking:   { icon: 'fa-fire-burner',        bg: '#FFF3E0', color: '#FF9800' },
+    pet:       { icon: 'fa-paw',                bg: '#E8F5E9', color: '#4CAF50' },
+    plant:     { icon: 'fa-seedling',           bg: '#E3F2FD', color: '#2196F3' },
+    laundry:   { icon: 'fa-jug-detergent',      bg: '#F3E5F5', color: '#9C27B0' },
+    cleaning:  { icon: 'fa-broom',              bg: '#E0F7FA', color: '#00BCD4' },
+    massage:   { icon: 'fa-spa',                bg: '#FCE4EC', color: '#E91E63' },
+    hairstyle: { icon: 'fa-scissors',           bg: '#FFF8E1', color: '#FFC107' },
+    repair:    { icon: 'fa-screwdriver-wrench', bg: '#EFEBE9', color: '#795548' },
+    medical:   { icon: 'fa-truck-medical',      bg: '#FFEBEE', color: '#F44336' },
+  };
+
+  // 将 extra JSON 字符串解析为友好摘要文本
+  function extraSummary(service_type, extraStr) {
+    try {
+      const e = JSON.parse(extraStr || '{}');
+      const parts = [];
+      if (service_type === 'cooking') {
+        if (e.cuisine)  parts.push(e.cuisine);
+        if (e.mealtype) parts.push(e.mealtype);
+        if (e.persons)  parts.push(`${e.persons}人`);
+        if (e.extras && e.extras.length) parts.push(e.extras.join('·'));
+      } else if (service_type === 'pet') {
+        if (e.pet_type) parts.push(e.pet_type);
+        if (e.pet_size) parts.push(e.pet_size);
+        if (e.pet_count) parts.push(`${e.pet_count}只`);
+        if (e.pet_services && e.pet_services.length) parts.push(e.pet_services.join('·'));
+        if (e.visit_times) parts.push(`每天${e.visit_times}次`);
+      } else if (service_type === 'plant') {
+        if (e.plant_type) parts.push(e.plant_type);
+        if (e.plant_count) parts.push(`${e.plant_count}盆`);
+        if (e.plant_size) parts.push(e.plant_size);
+        if (e.plant_services && e.plant_services.length) parts.push(e.plant_services.join('·'));
+      } else if (service_type === 'laundry') {
+        if (e.laundry_types && e.laundry_types.length) parts.push(e.laundry_types.join('·'));
+        if (e.laundry_mode) parts.push(e.laundry_mode);
+        if (e.laundry_weight) parts.push(e.laundry_weight);
+      } else if (service_type === 'cleaning') {
+        if (e.cleaning_type) parts.push(e.cleaning_type);
+        if (e.cleaning_rooms) parts.push(`${e.cleaning_rooms}室`);
+        if (e.cleaning_area) parts.push(e.cleaning_area);
+        if (e.cleaning_zones && e.cleaning_zones.length) parts.push(e.cleaning_zones.join('·'));
+      } else if (service_type === 'massage') {
+        if (e.massage_type) parts.push(e.massage_type);
+        if (e.massage_duration) parts.push(e.massage_duration);
+        if (e.massage_gender) parts.push(e.massage_gender);
+      } else if (service_type === 'hairstyle') {
+        if (e.hair_service) parts.push(e.hair_service);
+        if (e.hair_style && e.hair_style.length) parts.push(e.hair_style.join('·'));
+        if (e.hair_length) parts.push(e.hair_length);
+      } else if (service_type === 'repair') {
+        if (e.repair_type) parts.push(e.repair_type);
+        if (e.repair_parts) parts.push(e.repair_parts);
+      } else if (service_type === 'medical') {
+        if (e.medical_type) parts.push(e.medical_type);
+        if (e.hospital_name) parts.push(e.hospital_name);
+        if (e.medical_duration) parts.push(e.medical_duration);
+      }
+      return parts.join(' / ') || '';
+    } catch { return ''; }
+  }
+
+  async function loadOrders(status) {
+    const listEl = document.getElementById('orderList');
+    listEl.innerHTML = '<div class="order-empty"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;opacity:0.38;display:block;margin-bottom:10px"></i><p>加载中…</p></div>';
+
+    try {
+      const uid = currentUser ? (currentUser.id || currentUser.username || '') : '';
+      const resp = await fetch(`${window.API_BASE}/api/orders?user_id=${encodeURIComponent(uid)}`);
+      let orders = [];
+      if (resp.ok) {
+        const data = await resp.json();
+        orders = data.orders || [];
+      }
+
+      // 前端过滤状态（Tab切换用）
+      const tabStatusMap = {
+        pending: ['pending'],
+        processing: ['confirmed', 'in_service'],
+        done: ['completed'],
+        cancelled: ['cancelled'],
+      };
+      const filtered = (status && status !== 'all')
+        ? orders.filter(o => (tabStatusMap[status] || []).includes(o.status))
+        : orders;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="order-empty"><i class="fa-regular fa-clipboard"></i><p>暂无订单</p></div>';
         return;
       }
-      list.innerHTML = orders.map(o => {
-        const meta = SERVICE_META[o.service_type] || { icon: 'fa-hand-holding-heart', color: '#6C63FF' };
-        const canCancel = ['pending', 'confirmed'].includes(o.status);
-        return `<div class="order-card">
-          <div class="order-top">
-            <div class="order-service">
-              <div class="order-icon" style="background:${meta.color}"><i class="fa-solid ${meta.icon}"></i></div>
-              ${o.service_name}
+
+      listEl.innerHTML = filtered.map(order => {
+        const info = iconMap[order.service_type] || { icon:'fa-circle-check', bg:'#F4F6FA', color:'#6C63FF' };
+        const st   = statusMap[order.status] || statusMap.pending;
+        const summary = extraSummary(order.service_type, order.extra);
+        const canCancel = (order.status === 'pending' || order.status === 'confirmed');
+        return `
+          <div class="order-card" data-order-id="${order.id}">
+            <div class="order-card-header">
+              <span class="order-no">订单号：${order.id}</span>
+              <span class="order-status ${st.cls}">${st.label}</span>
             </div>
-            <span class="order-status status-${o.status}">${STATUS_TEXT[o.status] || o.status}</span>
-          </div>
-          <div class="order-detail">
-            <span><i class="fa-regular fa-clock"></i> ${o.service_time}</span>
-            <span><i class="fa-solid fa-location-dot"></i> ${o.address}</span>
-            <span><i class="fa-regular fa-note-sticky"></i> ${extraSummary(o.service_type, o.extra) || '—'}</span>
-          </div>
-          <div class="order-bottom">
-            <div class="order-amount">¥${o.amount}</div>
-            ${canCancel ? `<button class="btn-cancel" onclick="cancelOrder('${o.id}')">取消订单</button>` : ''}
-          </div>
-        </div>`;
+            <div class="order-item">
+              <div class="order-item-icon" style="background:${info.bg};color:${info.color}">
+                <i class="fa-solid ${info.icon}"></i>
+              </div>
+              <div class="order-item-info">
+                <div class="item-name">${order.service_name || '上门服务'}</div>
+                <div class="item-time"><i class="fa-regular fa-clock" style="margin-right:4px;opacity:.6;"></i>${(order.service_time || '').replace('T', ' ')}</div>
+                ${summary ? `<div class="item-time" style="margin-top:2px;"><i class="fa-solid fa-tag" style="margin-right:4px;opacity:.6;"></i>${summary}</div>` : ''}
+              </div>
+              <div class="order-item-price">¥${order.amount || '0'}</div>
+            </div>
+            ${order.address ? `<div style="font-size:12px;color:var(--text-light);padding:6px 0 0;"><i class="fa-solid fa-location-dot" style="margin-right:4px;"></i>${order.address}</div>` : ''}
+            <div class="order-card-footer">
+              ${canCancel ? `<button class="order-btn order-btn-cancel" onclick="cancelOrder('${order.id}', this)">取消订单</button>` : ''}
+              <button class="order-btn" style="border-color:var(--primary);color:var(--primary);"
+                onclick="window.location.href='service.html?service=${order.service_type}'">再次预约</button>
+            </div>
+          </div>`;
       }).join('');
+
+    } catch (err) {
+      listEl.innerHTML = '<div class="order-empty"><i class="fa-regular fa-clipboard"></i><p>加载失败，请稍后重试</p></div>';
     }
+  }
 
-    function cancelOrder(orderId) {
-      UIConfirm('取消订单', '确定要取消这个订单吗？', () => {
-        const result = Store_cancelOrder(orderId, currentUser.id);
-        if (result.success) { UIToast('订单已取消', 'success'); renderOrders(); }
-        else { UIToast(result.message, 'error'); }
+  // 取消订单
+  async function cancelOrder(orderId, btn) {
+    UIConfirm('确认取消', '确定要取消该订单吗？', () => doCancel(orderId, btn));
+  }
+
+  async function doCancel(orderId, btn) {
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '取消中…';
+    try {
+      const uid = currentUser ? (currentUser.id || currentUser.username || '') : '';
+      const resp = await fetch(`${window.API_BASE}/api/orders/cancel`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderId, user_id: uid })
       });
+      const data = await resp.json();
+      if (data.success) {
+        UIToast('订单已取消', 'success');
+        setTimeout(() => loadOrders(), 600);
+      } else {
+        UIToast(data.message || '取消失败', 'error');
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    } catch {
+      UIToast('网络异常', 'error');
+      btn.disabled = false;
+      btn.textContent = origText;
     }
+  }
 
-    // ── 我的页面 ───────────────────────────────────────────
-    document.getElementById('profileName').textContent = currentUser.username;
-    document.getElementById('profileUid').textContent = 'ID: ' + currentUser.id;
-
-    document.getElementById('btnLogout').addEventListener('click', () => {
-      UIConfirm('退出登录', '确定要退出登录吗？', () => {
-        localStorage.removeItem('shangmen_user');
-        window.location.href = 'login.html';
-      });
+  // ================================================================
+  // 8. 订单 Tab 切换
+  // ================================================================
+  document.querySelectorAll('.order-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      loadOrders(tab.dataset.status);
     });
+  });
 
-    // ── 启动 ──────────────────────────────────────────────
-    renderServices();
-  </script>
-  <style>
-    /* 补充按钮样式（首页去下单用到） */
-    .btn-login { width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  </style>
+  // ================================================================
+  // 9. 服务卡片点击
+  // ================================================================
+  // 已上线服务 → 跳转到下单页；其余显示"即将上线"
+  const LIVE_SERVICES = {
+    cooking: 'cooking', pet: 'pet', plant: 'plant', laundry: 'laundry',
+    cleaning: 'cleaning', massage: 'massage', hairstyle: 'hairstyle',
+    repair: 'repair', medical: 'medical'
+  };
+
+  document.querySelectorAll('.service-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const serviceKey = card.dataset.service;
+      const name = card.querySelector('.service-name').textContent;
+      if (LIVE_SERVICES[serviceKey]) {
+        location.href = `service.html?service=${LIVE_SERVICES[serviceKey]}`;
+      } else {
+        UIToast(`「${name}」即将上线`, 'info');
+      }
+    });
+  });
+
+  // ================================================================
+  // 10. 搜索
+  // ================================================================
+  document.getElementById('searchInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') {
+      const val = e.target.value.trim();
+      if (val) UIToast('搜索：' + val, 'info');
+    }
+  });
+
+  // ================================================================
+  // 11. 退出登录
+  // ================================================================
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('shangmen_user');
+    window.location.href = 'login.html';
+  });
+
+  // ================================================================
+  // 12. 初始化（读取 URL 参数，支持 ?tab=order 直接跳到订单页）
+  // ================================================================
+  const initTab = new URLSearchParams(location.search).get('tab') || 'home';
+  switchTab(initTab);
+
+</script>
 </body>
 </html>
